@@ -3,11 +3,11 @@ const group=(text,items)=>({text,items:Object.entries(items).map(([link,text])=>
 const channel=process.env.DOC_CHANNEL||'next'
 const base=process.env.DOC_BASE||'/'
 export default defineConfig({
- title:'MFront',description:'Develop web applications with MFront V2',base,
+ title:'MFront',description:'Develop web applications with MFront',base,
  head:[['meta',{name:'theme-color',content:'#006d60'}]],
  themeConfig:{
   siteTitle:'MFront / Docs',search:{provider:'local'},
-  nav:[{text:'Guide',link:'/start'},{text:'API',link:'/reference/api'},{text:channel==='next'?'Next · V2':channel==='latest'&&process.env.DOC_PREVIEW?'Latest · Preview':channel,link:'/versions'}],
+  nav:[{text:'Guide',link:'/start'},{text:'API',link:'/reference/api'},{text:channel==='next'?'Next':channel==='latest'&&process.env.DOC_PREVIEW?'Latest · Preview':channel,link:'/versions'}],
   socialLinks:[{icon:'github',link:'https://github.com/banglafighter/mfront-docs'}],
   outline:{level:[2,3]},
   sidebar:[

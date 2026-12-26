@@ -19,7 +19,7 @@ for (const name of packages) {
   const dir = path.join(root,name)
   sources[name] = execFileSync('git',['rev-parse','HEAD'],{cwd:dir,encoding:'utf8'}).trim()
 }
-const save = (key,data) => fs.writeFileSync(out+'/'+key+'.md',data.replaceAll('SEMS','earlier MFront').replace(/\n{3,}/g,'\n\n').trim()+'\n')
+const save = (key,data) => fs.writeFileSync(out+'/'+key+'.md',data.replaceAll('V2 has no', 'MFront has no').replaceAll('SEMS','earlier MFront').replace(/\n{3,}/g,'\n\n').trim()+'\n')
 const fence = (code,lang='ts') => '\n\n```'+lang+'\n'+(code.startsWith('publicEnvKeys:')?'const settings = { '+code.trim()+' }':code.trimEnd())+'\n```\n\n'
 const link = (name,file) => 'https://github.com/banglafighter/'+name+'/blob/'+sources[name]+'/'+file
 

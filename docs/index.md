@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: MFront V2
+  name: MFront
   text: Build your first view.
   tagline: Start with a working React application. Add routes, data and translations as your views grow.
   image:
@@ -30,4 +30,4 @@ features:
 
 - **Setting up an existing workspace?** Preview a [trusted project manifest](./cli) before cloning dependencies.
 - **Maintaining a library?** Check the [package map](./architecture) and [source revisions](./reference/sources).
-- **Moving to V2?** Review the [migration guide](./migration) before changing your imports.
+- **Updating an existing project?** Review the [migration guide](./migration) before changing your imports.

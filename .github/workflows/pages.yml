@@ -40,7 +40,7 @@ jobs:
         env:
           CUSTOM_DOMAIN: ${{ vars.MFRONT_CUSTOM_DOMAIN }}
         run: |
-          if [[ "$CUSTOM_DOMAIN" == "mfron.banglafighter.org" ]]; then
+          if [[ "$CUSTOM_DOMAIN" == "mfront.banglafighter.org" ]]; then
             export DOC_PREFIX=""
             echo "$CUSTOM_DOMAIN" > site/CNAME
           fi

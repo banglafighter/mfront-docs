@@ -1,6 +1,6 @@
-# Moving to V2
+# Updating existing projects
 
-| Existing use | V2 equivalent |
+| Existing use | MFront equivalent |
 | --- | --- |
 | MMUtil.camelToKebab | StringUtil.camelToKebab |
 | MMUtil.setPropsDefault | ObjectUtil.withDefaults |

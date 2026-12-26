@@ -78,7 +78,7 @@ Arrays, objects and dates require their own types.</p>
 <div v-pre>
 <div class="paragraph">
 <p>Replace <code>MixType</code> with <code>ScalarValue</code> and import it from <code>mfront-core</code>.
-The three accepted primitives are unchanged. V2 has no <code>MixType</code> alias.
+The three accepted primitives are unchanged. MFront has no <code>MixType</code> alias.
 TypeScript checks this contract at compile time. Validate untrusted input
 before assigning it to a field.</p>
 </div>

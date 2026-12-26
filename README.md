@@ -27,6 +27,6 @@ The initial gh-pages branch must contain the generated site. Select GitHub Actio
 - To release, refresh, review and commit the snapshot. Tag that docs commit with vX.Y.Z and push the tag. The build uses the tagged snapshot, records library revisions and refuses to replace a numbered directory.
 - Reserve `/<edition>/storybook/` for a later public Storybook build. No private components belong here.
 
-Default base path is /mfront-docs. For the custom domain, configure mfron.banglafighter.org in GitHub Pages and add a DNS CNAME from mfron to banglafighter.github.io. Set the Actions repository variable MFRONT_CUSTOM_DOMAIN to mfron.banglafighter.org and rerun before the first numbered release. Enable HTTPS when GitHub issues the certificate.
+Default base path is /mfront-docs. For the custom domain, configure mfront.banglafighter.org in GitHub Pages and add a DNS CNAME from mfront to banglafighter.github.io. Set the Actions repository variable MFRONT_CUSTOM_DOMAIN to mfront.banglafighter.org and rerun before the first numbered release. Enable HTTPS when GitHub issues the certificate.
 
 For a local layout check run `node scripts/publish.mjs next`. Output goes to the ignored site/ directory. Use a clean working directory when testing release tags.
