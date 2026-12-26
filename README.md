@@ -2,20 +2,89 @@
 
 Versioned documentation for the public MFront libraries. The editable guides live in `docs/`, the checked-in reference snapshot in `docs/reference/` and the generated website on `gh-pages`.
 
-## Local development
+## Collect and publish library documentation
 
-Use Node 24+ and pnpm 12.4.2. This repository owns its lockfile and can also live under `mfront-dev/mfront-dependency`.
+For example, to update the StringUtil guide, edit `mfront-core/docs/string-util.adoc` and its tagged example in `mfront-core/src/utils/string-util.ts`. Commit and push those changes to the library's `v2-engine` branch first. Then follow the steps below in `mfront-docs`.
 
-```sh
+### 1. Choose the source
+
+| Edit here | Generated under `docs/reference/` |
+| --- | --- |
+| `mfront/docs/*.adoc` and `mfront-core/docs/*.adoc` | One Markdown page per guide |
+| `mfront-ui/README.md` | `ui.md` |
+| Public exports in `mfront`, `mfront-ui`, `mfront-core` and `mfront-config` (including `src/vite.ts` in config) | `api.md` |
+| Git revisions of all six repositories, including `mfront-cli` and `mfront-runtime` | `sources.md` |
+
+Keep hand-written site guides in `mfront-docs/docs/` outside `reference/`. Regeneration overwrites generated pages. For a new library guide, use a unique lowercase filename with letters and hyphens, directly under the library's `docs/` folder. The generator skips `index.adoc` and `contributing.adoc`. Add the new page to the sidebar in `docs/.vitepress/config.mjs`. Review stale pages when renaming or removing guides.
+
+To reuse an example from TypeScript, wrap it in matching `// tag::string-util[]` and `// end::string-util[]` markers. The StringUtil guide includes it like this:
+
+```asciidoc
+[source,typescript]
+----
+include::../src/utils/string-util.ts[tag=string-util]
+----
+```
+
+### 2. Collect from local libraries
+
+Use Node 24+ and pnpm 12.4.2. Open PowerShell in `mfront-dev/mfront-dependency` with all six library repositories beside `mfront-docs`. Check that each library is on the intended revision. The generator reads local files and records each repository's HEAD, so uncommitted edits can make the source links inaccurate.
+
+```powershell
+Set-Location mfront-docs
+git switch v2-engine
+git pull --ff-only origin v2-engine
 pnpm install --frozen-lockfile
+pnpm generate
+git status --short
+git diff -- docs/reference
+```
+
+If the libraries live elsewhere, set `$env:MFRONT_SOURCES` to their common parent directory before generating. If you see `Using committed documentation snapshot`, the generator used the existing pages without collecting new ones.
+
+**Alternative for a fresh standalone clone** — After installing dependencies, run these commands instead of collecting from sibling repositories. The sync script clones the six public `v2-engine` branches into `.sources/` and generates the pages. It stops if a destination already exists.
+
+```powershell
+node scripts/sync.mjs
+$env:MFRONT_SOURCES = (Resolve-Path .sources).Path
+```
+
+For later refreshes, update the six checkouts in `.sources/` and set the same variable in each new PowerShell session. Run `pnpm generate` again.
+
+### 3. Preview and check
+
+```powershell
 pnpm start
+```
+
+Open the printed URL and check your page and sidebar. Press Ctrl+C to stop the server, then run:
+
+```powershell
 pnpm build
 pnpm check
 ```
 
-The generator reads adjacent mfront, mfront-core, mfront-runtime, mfront-config, mfront-ui and mfront-cli repositories when present. Set MFRONT_SOURCES to another parent directory to override this. A standalone clone renders its committed snapshot. Run `node scripts/sync.mjs` in a fresh clone to refresh from the six public v2-engine branches. Review generated changes before committing.
+Both start and build regenerate the reference. The checker verifies internal paths and parses TypeScript examples for syntax. It does not run the examples.
 
-Keep usage examples in the library AsciiDoc pages and their tagged TypeScript sections. Add new topics to the VitePress sidebar. The TypeScript compiler reads public exports for the API index. The checker verifies rendered internal paths and parses TypeScript examples. Partial examples still need application context.
+### 4. Push the reviewed snapshot to mfront-docs
+
+Run these commands from the docs repository after the checks pass. Stage any hand-written guides you changed individually as well.
+
+```powershell
+git add -- docs/reference docs/.vitepress/config.mjs
+git diff --cached --stat
+git diff --cached
+git commit -m "Refresh MFront library documentation"
+git push origin v2-engine
+```
+
+If there are no changes, skip the commit and push. To refresh the live preview immediately, open [MFront documentation in GitHub Actions](https://github.com/banglafighter/mfront-docs/actions/workflows/pages.yml) and select **Run workflow** on `v2-engine`.
+
+### 5. Verify publication
+
+A push to the docs repository's `v2-engine` branch starts GitHub Actions. It fetches the six libraries again from GitHub, builds the site and pushes changed output to `gh-pages`. Cloudflare watches that branch. Check the **build** and **archive** jobs, then open [the development documentation](https://mfront.banglafighter.org/next/) and verify the updated page.
+
+A library push alone waits for the daily refresh unless you trigger the workflow. Automatic refreshes update the published site only. Commit the reviewed snapshot before tagging a release because tag builds use the files in the tagged docs commit.
 
 ## Cloudflare Workers
 
