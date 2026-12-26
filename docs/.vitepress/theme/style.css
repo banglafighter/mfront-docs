@@ -1,0 +1,8 @@
+:root{--vp-c-brand-1:#006b58;--vp-c-brand-2:#007662;--vp-c-brand-3:#006752;--vp-c-brand-soft:#05856a18;--vp-home-hero-name-color:#007860;--vp-font-family-base:Inter,system-ui,sans-serif}
+.dark{--vp-c-brand-1:#64e7c2;--vp-home-hero-name-color:#64e7c2;--vp-c-brand-2:#079778;--vp-c-brand-3:#00705c}
+.VPHome .VPFeature {border-radius:16px}
+.VPHome .VPFeature .title{font-size:18px}
+.vp-doc h1{letter-spacing:-.035em}
+.vp-doc .paragraph p,.vp-doc li{line-height:1.8}
+.vp-doc code{overflow-wrap:anywhere}
+.VPHero .image-src{max-width:85%;max-height:85%}
