@@ -2,6 +2,26 @@
 
 Versioned documentation for the public MFront libraries. The editable guides live in `docs/`, the checked-in reference snapshot in `docs/reference/` and the generated website on `gh-pages`.
 
+## Quick start
+
+Open PowerShell in any folder. Use the path below for the Windows MFront workspace, or adjust it to your own checkout. Run all documentation commands from **mfront-docs**.
+
+```powershell
+Set-Location 'D:\v2-dev\mfront-dev\mfront-dependency\mfront-docs'
+pnpm install --frozen-lockfile
+pnpm generate
+pnpm start
+```
+
+Open the local URL printed in the terminal. Press **Ctrl+C** to stop the preview, then run these in the same PowerShell window:
+
+```powershell
+pnpm build
+pnpm check
+```
+
+For everyday previews, run just `pnpm start` from this folder. It runs `pnpm generate` automatically. Use `pnpm generate` on its own to collect the library reference without starting a server.
+
 ## Collect and publish library documentation
 
 For example, to update the StringUtil guide, edit `mfront-core/docs/string-util.adoc` and its tagged example in `mfront-core/src/utils/string-util.ts`. Commit and push those changes to the library's `v2-engine` branch first. Then follow the steps below in `mfront-docs`.
