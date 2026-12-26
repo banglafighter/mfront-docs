@@ -11,10 +11,11 @@ export default defineConfig({
   socialLinks:[{icon:'github',link:'https://github.com/banglafighter/mfront-docs'}],
   outline:{level:[2,3]},
   sidebar:[
-    group('Get started',{start:'Run the starter',workspace:'Workspace & Vite','reference/mfront-config':'How mfront-config works',cli:'CLI & manifests',architecture:'Package map'}),
+    group('Get started',{start:'Run the starter',workspace:'Workspace & Vite',cli:'CLI & manifests',architecture:'Package map'}),
     group('Application',{'reference/application-config':'Configuration','reference/environment':'Environment','reference/application-adapter':'Adapters & view cleanup','reference/application-services':'Context & storage',routing:'Routing & layouts','reference/localization':'Localization','reference/store':'Shared state'}),
     group('HTTP',{'reference/http-client':'Requests & downloads','reference/http':'Backend contracts','reference/axios-transport':'Axios transport'}),
     group('UI & utilities',{'reference/ui':'UI adapter & titles','reference/ui-types':'UI types','reference/common-types':'Scalar values','reference/string-util':'String utilities','reference/object-util':'Object utilities','reference/exceptions':'Exceptions'}),
+    group('Libraries',{'reference/mfront-config':'mfront-config'}),
     group('Reference',{'reference/api':'Export index',migration:'Migration guide',versions:'Versions','reference/sources':'Source revisions'})
   ]
  }

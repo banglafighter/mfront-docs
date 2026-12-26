@@ -2,10 +2,260 @@
 
 <div v-pre>
 <div class="paragraph">
-<p>When you run <code>pnpm start</code>, the starter opens on port 1204. To change the port, edit the application&#8217;s <code>mfront.config.ts</code>. To change where the browser sends API requests, edit the environment file. To change what happens when that URL is missing, edit the application&#8217;s <code>src/config/app-config.ts</code>.</p>
+<p><code>mfront-config</code> shares TypeScript and Vite settings across MFront applications. In the starter, application files live under <code>application/starter/ui/</code>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>mfront.config.ts</code></p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>platforms.web</code> and <code>platforms.mobile</code> define the available build targets. Mobile is optional.</p>
+</li>
+<li>
+<p><code>port</code> sets the development server port for each platform. The web starter uses <code>1204</code>.</p>
+</li>
+<li>
+<p><code>open</code> controls whether the browser opens automatically.</p>
+</li>
+<li>
+<p><code>buildDir</code> sets each platform&#8217;s output folder. The web starter uses <code>dist</code>.</p>
+</li>
+<li>
+<p><code>base</code> sets the URL prefix for assets.</p>
+</li>
+<li>
+<p><code>envDir</code> tells Vite where to look for environment files.</p>
+</li>
+<li>
+<p><code>publicEnvKeys</code> lists additional settings the browser may read.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>vite.config.ts</code></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Passes the application settings and root directory to <code>createViteConfig()</code>.</p>
+</li>
+<li>
+<p>Enables React and Tailwind CSS and uses the Vite mode to select a platform and environment, such as <code>web:staging</code>.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>tsconfig.json</code></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Extends a shared TypeScript preset. The starter uses <code>mfront-config/tsconfig.browser.json</code>.</p>
+</li>
+<li>
+<p>Selects the source files and configuration files to check.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>uienv/.env.*</code> (workspace root)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Supplies <code>API_BASE_URL</code> and <code>ASSETS_BASE_URL</code> for each environment.</p>
+</li>
+<li>
+<p>Optionally overrides the development server port with <code>PORT</code>.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>src/config/app-config.ts</code></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Sets application defaults such as the page title and fallback API URL.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>pnpm-workspace.yaml</code> (workspace root)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Adds project dependencies to the catalog or overrides shared version ranges.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>catalog.mjs</code> (inside <code>mfront-config</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Defines the shared dependency versions maintained by MFront.</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+</div>
+
+## Centralized dependency version management
+
+<div v-pre>
+<div class="paragraph">
+<p><code>mfront-dependency/mfront-config/catalog.mjs</code> holds the shared version ranges for third-party libraries in the development workspace. A package opts in by declaring <code>"catalog:"</code> for a dependency. This lets multiple applications and libraries use the same range without repeating it in every <code>package.json</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Category</th>
+<th class="tableblock halign-left valign-top">Libraries managed by the catalog</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">React</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>react</code>, <code>react-dom</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Routing</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>react-router</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Localization</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>i18next</code>, <code>react-i18next</code>, <code>i18next-browser-languagedetector</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>axios</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">State management</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>zustand</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">TypeScript</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>typescript</code>, <code>@types/node</code>, <code>@types/react</code>, <code>@types/react-dom</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vite</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vite</code>, <code>@vitejs/plugin-react</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tailwind CSS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tailwindcss</code>, <code>@tailwindcss/vite</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Icons</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lucide-react</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+### Use a shared version
+
+<div v-pre>
+<div class="paragraph">
+<p>In the starter&#8217;s <code>package.json</code>, React and the build tools use the catalog. The MFront packages use <code>workspace:*</code> to resolve local libraries. This excerpt shows both declarations.</p>
+</div>
+</div>
+
+```json
+{
+  "dependencies": {
+    "mfront": "workspace:*",
+    "mfront-ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "mfront-config": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
+```
+
+<div v-pre>
+<div class="paragraph">
+<p>During <code>pnpm install</code>, the workspace&#8217;s <code>.pnpmfile.mjs</code> imports <code>catalog.mjs</code>. The <code>updateConfig</code> hook merges its entries into the default pnpm catalog. If the workspace defines the same key in the <code>catalog</code> section of <code>pnpm-workspace.yaml</code>, the workspace value wins.</p>
+</div>
+</div>
+
+### Manage project versions in pnpm-workspace.yaml
+
+<div v-pre>
+<div class="paragraph">
+<p>As an application developer, keep your project&#8217;s versions in the root <code>pnpm-workspace.yaml</code>. Leave <code>mfront-config/catalog.mjs</code> unchanged. Add a top-level <code>catalog</code> alongside your existing <code>packages</code> list, or merge these entries into the catalog you already have.</p>
+</div>
+</div>
+
+```yaml
+catalog:
+  # Add a library used by this project
+  dayjs: "^1.11.13"
+
+  # Pin Vite in this workspace instead of using the shared range
+  vite: "8.0.11"
+```
+
+<div v-pre>
+<div class="paragraph">
+<p>This example adds <code>dayjs</code> and replaces the shared Vite range <code>^8.0.11</code> with an exact version. Other shared entries keep their defaults. The override applies to every package in this workspace that uses <code>"vite": "catalog:"</code>. Packages with an explicit Vite version keep their own declaration.</p>
 </div>
 <div class="paragraph">
-<p>This guide follows the web starter in the MFront development workspace. All application paths are relative to <code>application/starter/ui/</code> unless marked as workspace paths.</p>
+<p>A catalog entry alone does not install a library. In the application or library that uses Day.js, add it to the existing <code>dependencies</code> in <code>package.json</code>. Keep Vite under <code>devDependencies</code> if the package uses it for builds.</p>
+</div>
+</div>
+
+```json
+{
+  "dependencies": {
+    "dayjs": "catalog:"
+  },
+  "devDependencies": {
+    "vite": "catalog:"
+  }
+}
+```
+
+<div v-pre>
+<div class="paragraph">
+<p>Run <code>pnpm install</code> from the workspace root. Review the resolved versions in <code>pnpm-lock.yaml</code> and commit the lockfile with the YAML and package changes. To follow the framework&#8217;s Vite range again, remove only the <code>vite</code> entry from the YAML catalog and rerun <code>pnpm install</code>. Keep <code>"vite": "catalog:"</code> in the package.</p>
+</div>
+</div>
+
+### Update framework defaults
+
+<div v-pre>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>As a framework maintainer, edit the library&#8217;s version range in <code>mfront-config/catalog.mjs</code>.</p>
+</li>
+<li>
+<p>Run <code>pnpm install</code> from the workspace root.</p>
+</li>
+<li>
+<p>Review <code>pnpm-lock.yaml</code> and test the affected packages. The catalog specifies acceptable ranges. The lockfile records the exact versions pnpm selected. An existing version can stay in place if it still satisfies the new range.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>This hook needs the library checkout before installation. The package&#8217;s distribution file list omits <code>catalog.mjs</code>. A standalone application using compiled packages should supply its own dependency versions or workspace catalog and avoid the checkout-specific hook.</p>
 </div>
 </div>
 
@@ -326,17 +576,6 @@ export default class AppConfig implements MConfig {
 </div>
 <div class="paragraph">
 <p>The starter adds Node types for configuration files. A package can override its own compiler options without changing the shared presets.</p>
-</div>
-</div>
-
-## How the development workspace resolves versions
-
-<div v-pre>
-<div class="paragraph">
-<p>During installation, the workspace&#8217;s <code>.pnpmfile.mjs</code> imports <code>mfront-dependency/mfront-config/catalog.mjs</code>. Its <code>updateConfig</code> hook merges shared versions into the default catalog. Workspace entries take precedence. For example, a package declaring <code>"react": "catalog:"</code> receives the workspace&#8217;s React version range.</p>
-</div>
-<div class="paragraph">
-<p>This hook needs the library checkout before installation. The package&#8217;s distribution file list omits <code>catalog.mjs</code>. A standalone application using compiled packages should supply its own dependency versions or workspace catalog and avoid the checkout-specific hook.</p>
 </div>
 </div>
 
