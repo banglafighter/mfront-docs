@@ -4,10 +4,10 @@ Versioned documentation for the public MFront libraries. The editable guides liv
 
 ## Quick start
 
-Open PowerShell in any folder. Use the path below for the Windows MFront workspace, or adjust it to your own checkout. Run all documentation commands from **mfront-docs**.
+Open PowerShell in the folder containing your `mfront-docs` checkout. Run all documentation commands from inside `mfront-docs`.
 
 ```powershell
-Set-Location 'D:\v2-dev\mfront-dev\mfront-dependency\mfront-docs'
+Set-Location .\mfront-docs
 pnpm install --frozen-lockfile
 pnpm generate
 pnpm start
