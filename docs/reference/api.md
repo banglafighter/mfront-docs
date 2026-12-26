@@ -182,11 +182,11 @@ Use `mfront` for application code and `mfront-ui` for layouts and presentation. 
 
 | Export | Import |
 |---|---|
-| [`Platform`](https://github.com/banglafighter/mfront-config/blob/678cd5f0336abf6611546610d4b11e9194d185c6/src/index.ts#L1) | type |
-| [`PlatformConfig`](https://github.com/banglafighter/mfront-config/blob/678cd5f0336abf6611546610d4b11e9194d185c6/src/index.ts#L3) | type |
-| [`MFrontConfig`](https://github.com/banglafighter/mfront-config/blob/678cd5f0336abf6611546610d4b11e9194d185c6/src/index.ts#L8) | type |
-| [`defineConfig`](https://github.com/banglafighter/mfront-config/blob/678cd5f0336abf6611546610d4b11e9194d185c6/src/index.ts#L18) | value |
-| [`parseAppConfig`](https://github.com/banglafighter/mfront-config/blob/678cd5f0336abf6611546610d4b11e9194d185c6/src/index.ts#L22) | value |
+| [`Platform`](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/src/index.ts#L1) | type |
+| [`PlatformConfig`](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/src/index.ts#L3) | type |
+| [`MFrontConfig`](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/src/index.ts#L8) | type |
+| [`defineConfig`](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/src/index.ts#L18) | value |
+| [`parseAppConfig`](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/src/index.ts#L22) | value |
 
 ## mfront-core · index
 
@@ -244,5 +244,5 @@ Use `mfront` for application code and `mfront-ui` for layouts and presentation. 
 
 | Export | Import |
 |---|---|
-| [`ViteAppOptions`](https://github.com/banglafighter/mfront-config/blob/678cd5f0336abf6611546610d4b11e9194d185c6/src/vite.ts#L18) | type |
-| [`createViteConfig`](https://github.com/banglafighter/mfront-config/blob/678cd5f0336abf6611546610d4b11e9194d185c6/src/vite.ts#L23) | value |
+| [`ViteAppOptions`](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/src/vite.ts#L18) | type |
+| [`createViteConfig`](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/src/vite.ts#L23) | value |

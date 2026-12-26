@@ -30,7 +30,7 @@ For example, to update the StringUtil guide, edit `mfront-core/docs/string-util.
 
 | Edit here | Generated under `docs/reference/` |
 | --- | --- |
-| `mfront/docs/*.adoc` and `mfront-core/docs/*.adoc` | One Markdown page per guide |
+| `mfront/docs/*.adoc`, `mfront-core/docs/*.adoc` and `mfront-config/docs/*.adoc` | One Markdown page per guide |
 | `mfront-ui/README.md` | `ui.md` |
 | Public exports in `mfront`, `mfront-ui`, `mfront-core` and `mfront-config` (including `src/vite.ts` in config) | `api.md` |
 | Git revisions of all six repositories, including `mfront-cli` and `mfront-runtime` | `sources.md` |
