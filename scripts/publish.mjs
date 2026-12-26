@@ -7,7 +7,7 @@ const version=process.argv[2]||'next'
 if(version!=='next'&&!valid(version)) throw Error('Expected next or X.Y.Z')
 const prefix=process.env.DOC_PREFIX??'/mfront-docs'
 if(!['','/mfront-docs'].includes(prefix)) throw Error('Invalid prefix')
-const site=path.resolve('site')
+const site=path.resolve(process.env.DOC_OUTPUT || 'site')
 fs.mkdirSync(site,{recursive:true})
 const versions=fs.readdirSync(site).filter(valid).sort(newer)
 const previous=versions.at(-1)
