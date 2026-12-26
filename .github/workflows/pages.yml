@@ -37,13 +37,7 @@ jobs:
         if: github.event_name == 'push'
         run: node scripts/test-releases.mjs
       - name: Render and check
-        env:
-          CUSTOM_DOMAIN: ${{ vars.MFRONT_CUSTOM_DOMAIN }}
         run: |
-          if [[ "$CUSTOM_DOMAIN" == "mfront.banglafighter.org" ]]; then
-            export DOC_PREFIX=""
-            echo "$CUSTOM_DOMAIN" > site/CNAME
-          fi
           channel=next
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             channel="${GITHUB_REF_NAME#v}"
@@ -78,16 +72,3 @@ jobs:
             git commit -m "Publish docs for $GITHUB_SHA"
             git push origin HEAD:gh-pages
           fi
-  deploy:
-    needs: archive
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-      - id: deployment
-        uses: actions/deploy-pages@v4

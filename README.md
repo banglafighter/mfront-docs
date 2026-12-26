@@ -17,9 +17,9 @@ The generator reads adjacent mfront, mfront-core, mfront-runtime, mfront-config,
 
 Keep usage examples in the library AsciiDoc pages and their tagged TypeScript sections. Add new topics to the VitePress sidebar. The TypeScript compiler reads public exports for the API index. The checker verifies rendered internal paths and parses TypeScript examples. Partial examples still need application context.
 
-## GitHub Pages
+## Cloudflare Workers
 
-The initial gh-pages branch must contain the generated site. Select GitHub Actions as the Pages source. Allow the deployment environment to use v2-engine, main and release tags. Keep the workflow on the default branch for scheduled runs. The daily refresh, repository_dispatch event mfront-docs and pushes to v2-engine refresh development documentation.
+GitHub Actions publishes the checked site to gh-pages. Keep the workflow on the default branch for scheduled runs. The daily refresh, repository_dispatch event mfront-docs and pushes to v2-engine refresh development documentation.
 
 - `/` redirects to `/latest/`.
 - `/next/` follows the current development branches.
@@ -27,6 +27,14 @@ The initial gh-pages branch must contain the generated site. Select GitHub Actio
 - To release, refresh, review and commit the snapshot. Tag that docs commit with vX.Y.Z and push the tag. The build uses the tagged snapshot, records library revisions and refuses to replace a numbered directory.
 - Reserve `/<edition>/storybook/` for a later public Storybook build. No private components belong here.
 
-Default base path is /mfront-docs. For the custom domain, configure mfront.banglafighter.org in GitHub Pages and add a DNS CNAME from mfront to banglafighter.github.io. Set the Actions repository variable MFRONT_CUSTOM_DOMAIN to mfront.banglafighter.org and rerun before the first numbered release. Enable HTTPS when GitHub issues the certificate.
+Connect mfront.banglafighter.org to the mfront-docs Worker. Set production branch to gh-pages, root to / and disable preview builds for source branches.
+
+Build command
+
+```sh
+test -f versions.json && test -f latest/index.html && mkdir -p public && git archive HEAD -- . ':(exclude)wrangler.json' | tar -x -C public
+```
+
+Deploy with `npx wrangler deploy`. The generated branch includes wrangler.json. Only deploy from gh-pages.
 
 For a local layout check run `node scripts/publish.mjs next`. Output goes to the ignored site/ directory. Use a clean working directory when testing release tags.
