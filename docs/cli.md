@@ -2,9 +2,25 @@
 
 Use `mfcli create` for a new application and `mfcli setup` to prepare an existing workspace from a trusted `mfsm.yml`.
 
-## Create an application
+## mfcli create
 
-For local review, run `mfcli create my-app --skip-install`. The full workflow below requires compatible `next` releases of `mfront` and `mfront-ui`, which are pending. Run commands from the parent folder.
+Use `mfcli create <name> [--skip-install]` in the parent directory where you want the new project. The CLI copies the starter into a new folder named `<name>`. It leaves existing folders untouched.
+
+**Local preview:** [Prepare the local CLI](#prepare-the-local-cli) if your installed version only has `setup`. To inspect the generated files while the compatible MFront packages are pending, run:
+
+```sh
+mfcli create my-app --skip-install
+```
+
+| Argument or option | What it does |
+| --- | --- |
+| `<name>` | Sets the folder and root package name. Use lowercase letters, digits, hyphens or underscores, starting with a letter or digit. |
+| `--skip-install` | Writes the project without installing dependencies. |
+| `--help` | Shows the command usage and options. |
+
+### Create and start a new app
+
+Once compatible `next` releases of `mfront` and `mfront-ui` are available, use the following commands in a folder where `my-app` does not exist.
 
 ```sh
 mfcli create my-app
@@ -12,9 +28,7 @@ cd my-app
 pnpm start
 ```
 
-Replace `my-app` with a new folder name using lowercase letters, digits, hyphens or underscores. The CLI creates the directory and installs dependencies. It refuses to overwrite an existing destination. No manifest is required.
-
-To inspect the files first, use `mfcli create my-app --skip-install`. Follow the clean install steps below when ready. If installation fails, the files remain in place. Resolve the error and retry the install there.
+If you already created the project with `--skip-install`, or installation failed, keep the folder and follow the [installation steps](#generated-project) below. You do not need an `mfsm.yml` manifest.
 
 ## Generated project
 
