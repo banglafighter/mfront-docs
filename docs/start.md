@@ -41,7 +41,7 @@ Vite opens the starter in your browser. The default port is 1204. Use the URL in
 In a configured UI package with a `root` element, this complete `src/main.tsx` example registers a page and a layout. The layout uses native HTML.
 
 ```tsx
-import { MAdapter, MFront, MRoute } from "mfront"
+import { DefaultAdapter, MFront, MRoute } from "mfront"
 import { PageSlot } from "mfront-ui"
 
 function Layout() {
@@ -67,7 +67,7 @@ const app = MFront.boot({
     registry: {
         config: { defaultTitle: "Starter" },
         route: new AppRoute(),
-        adapter: new MAdapter(),
+        adapter: new DefaultAdapter(),
     },
 })
 ```

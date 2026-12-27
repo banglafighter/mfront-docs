@@ -602,4 +602,4 @@ pnpm pack
 </div>
 </div>
 
-[Guide source](https://github.com/banglafighter/mfront-config/blob/a81faccedcc791a1a1a08e37ff3d1e04f2473bc9/docs/mfront-config.adoc)
+[Guide source](https://github.com/banglafighter/mfront-config/blob/b0f5257ee387be17834a4793b6601dfe46acafd6/docs/mfront-config.adoc)
