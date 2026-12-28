@@ -23,7 +23,7 @@ const save = (key,data) => fs.writeFileSync(out+'/'+key+'.md',data.replaceAll('V
 const fence = (code,lang='ts') => '\n\n```'+lang+'\n'+(code.startsWith('publicEnvKeys:')?'const settings = { '+code.trim()+' }':code.trimEnd())+'\n```\n\n'
 const link = (name,file) => 'https://github.com/banglafighter/'+name+'/blob/'+sources[name]+'/'+file
 
-for(const name of ['mfront','mfront-core']){
+for(const name of ['mfront','mfront-core','mfront-config']){
   const dir = path.join(root,name,'docs')
   for(const file of fs.readdirSync(dir).sort()){
     if(!/^[a-z-]+\.adoc$/.test(file)||['index.adoc','contributing.adoc'].includes(file)) continue

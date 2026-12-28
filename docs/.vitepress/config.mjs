@@ -15,6 +15,7 @@ export default defineConfig({
     group('Application',{'reference/application-config':'Configuration','reference/environment':'Environment','reference/application-adapter':'Adapters & view cleanup','reference/application-services':'Context & storage',routing:'Routing & layouts','reference/localization':'Localization','reference/store':'Shared state'}),
     group('HTTP',{'reference/http-client':'Requests & downloads','reference/http':'Backend contracts','reference/axios-transport':'Axios transport'}),
     group('UI & utilities',{'reference/ui':'UI adapter & titles','reference/ui-types':'UI types','reference/common-types':'Scalar values','reference/string-util':'String utilities','reference/object-util':'Object utilities','reference/exceptions':'Exceptions'}),
+    group('Libraries',{'reference/mfront-config':'mfront-config','cli#mfcli-create':'mfcli create'}),
     group('Reference',{'reference/api':'Export index',migration:'Migration guide',versions:'Versions','reference/sources':'Source revisions'})
   ]
  }

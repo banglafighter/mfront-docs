@@ -1,8 +1,26 @@
 # Run the starter
 
-Use Node.js 24 or later, pnpm 12.4.2 and Git. This guide uses the open-source `v2-engine` workspace. The application generator is still pending.
+Use Node.js 24 or later and pnpm 12.4.2. The new application generator is available in the **local CLI preview**. The published `mfront-cli@0.0.2-alpha.2` only supports `setup`. If `mfcli create --help` is unavailable, [prepare the local CLI](./cli#prepare-the-local-cli) first.
 
-## Prepare a workspace
+## Create an application
+
+For local review, run `mfcli create my-app --skip-install`. The full workflow below requires compatible `next` releases of `mfront` and `mfront-ui`, which are pending.
+
+Open a terminal in the parent folder where you want a new project. Choose a folder name that does not already exist.
+
+```sh
+mfcli create my-app
+cd my-app
+pnpm start
+```
+
+The CLI copies the starter and runs `pnpm install`. Vite opens the app in your browser. Look for **Welcome to MFront** and **Your application is running.** The second line comes from a request to `/welcome.json`.
+
+Edit `application/starter/ui/src/features/landing/welcome-page.tsx` to change the page. See [the generated project](./cli#generated-project) for the layout, routes and configuration files.
+
+## Run the framework workspace
+
+Contributors who want to work on MFront itself can run the starter from the open-source `v2-engine` workspace. This separate workflow requires Git.
 
 ```sh
 git clone --branch v2-engine https://github.com/banglafighter/mfront-dev.git
@@ -23,7 +41,7 @@ Vite opens the starter in your browser. The default port is 1204. Use the URL in
 In a configured UI package with a `root` element, this complete `src/main.tsx` example registers a page and a layout. The layout uses native HTML.
 
 ```tsx
-import { MAdapter, MFront, MRoute } from "mfront"
+import { DefaultAdapter, MFront, MRoute } from "mfront"
 import { PageSlot } from "mfront-ui"
 
 function Layout() {
@@ -49,7 +67,7 @@ const app = MFront.boot({
     registry: {
         config: { defaultTitle: "Starter" },
         route: new AppRoute(),
-        adapter: new MAdapter(),
+        adapter: new DefaultAdapter(),
     },
 })
 ```

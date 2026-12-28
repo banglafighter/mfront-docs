@@ -1,5 +1,7 @@
 # Workspace and Vite
 
+See [How mfront-config works](./reference/mfront-config) to trace a setting from the build configuration to the browser.
+
 Keep the UI package inside `application/starter/ui`. Place shared libraries under `mfront-dependency/*`. The workspace also discovers `dependency/*/ui` and `mweb-dependency/*/ui`. The root pnpm hook loads the dependency catalog from `mfront-config/catalog.mjs`.
 
 ## Package dependencies
