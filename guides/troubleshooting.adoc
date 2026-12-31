@@ -1,5 +1,7 @@
 = Troubleshooting
 
+Find fixes for TypeScript configuration, blank pages, duplicate routes, loading indicators, downloads and translation keys.
+
 == JSX fails with TS17004 or TS7026
 
 Check that the file uses `.tsx`, the UI package extends the browser preset, and the package can resolve its own React types. A successful check in a neighboring package does not prove those dependencies resolve here.

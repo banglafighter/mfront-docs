@@ -32,6 +32,8 @@ Save this in `cart.ts`. Omit the options object for in-memory state. A persisten
 
 == Subscribe from a component
 
+Read the count and its update action from the same store. Clicking the button updates every component subscribed to the count.
+
 [source,tsx]
 ----
 import { useCart } from "./cart"

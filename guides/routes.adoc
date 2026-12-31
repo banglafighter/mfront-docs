@@ -73,6 +73,8 @@ A private layout only chooses presentation. Your application's identity and perm
 
 == Separate a sign-in page from the main shell
 
+Use the auth layout for a standalone sign-in screen and the private layout for the workspace sidebar. Both render the matched page through `PageSlot`.
+
 [source,tsx]
 ----
 import { MRoute, PageSlot } from "mfront"

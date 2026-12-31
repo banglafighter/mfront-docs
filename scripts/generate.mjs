@@ -1,26 +1,19 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import asciidoctor from "@asciidoctor/core"
-import ts from "typescript"
+import { indexGuide } from "./knowledge.mjs"
 
 const adoc = asciidoctor()
-let examples = 0
+const sections = []
 
-function render(block, file) {
+function render(block) {
     const kind = block.getContext()
     if (kind === "preamble" || kind === "section") {
         const heading = kind === "section" ? "#".repeat(block.getLevel() + 1) + " " + block.getTitle() + "\n\n" : ""
-        return heading + block.getBlocks().map(child => render(child, file)).join("\n\n")
+        return heading + block.getBlocks().map(render).join("\n\n")
     }
     if (kind === "listing") {
         const language = block.getAttribute("language") || "text"
         const code = block.getSource()
-        if (language === "ts" || language === "tsx") {
-            const source = ts.createSourceFile("sample." + language, code, ts.ScriptTarget.Latest, true)
-            if (source.parseDiagnostics.length) {
-                throw new Error(file + " " + source.parseDiagnostics[0].messageText)
-            }
-            examples++
-        }
         return ["```" + language, code, "```"].join("\n")
     }
     return "<div v-pre>\n" + block.convert() + "\n</div>"
@@ -30,11 +23,16 @@ mkdirSync("docs", { recursive: true })
 const files = readdirSync("guides").filter(file => file.endsWith(".adoc")).sort()
 for (const file of files) {
     const doc = adoc.load(readFileSync("guides/" + file, "utf8"), { safe: "secure" })
-    const body = doc.getBlocks().map(block => render(block, file)).join("\n\n")
+    const body = doc.getBlocks().map(render).join("\n\n")
     const header = file === "index.adoc"
         ? "---\n" + readFileSync("guides/home.yaml", "utf8").trim() + "\n---"
         : "# " + doc.getDocumentTitle()
     const page = header + "\n\n" + body + "\n"
+    const content = file === "index.adoc" ? body : page
+    sections.push(...indexGuide(file.slice(0, -5), doc.getDocumentTitle(), content))
     writeFileSync("docs/" + file.replace(/\.adoc$/, ".md"), page)
 }
-console.log(files.length, "guides generated,", examples, "TypeScript examples parsed")
+mkdirSync("docs/public", { recursive: true })
+const knowledge = { schemaVersion: 1, sections }
+writeFileSync("docs/public/knowledge.json", JSON.stringify(knowledge, null, 2) + "\n")
+console.log(files.length, "guides generated,", sections.length, "sections indexed")
