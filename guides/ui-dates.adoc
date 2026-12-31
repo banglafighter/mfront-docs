@@ -1,0 +1,38 @@
+= Calendar and date entry
+
+Use Calendar for an inline date picker and DateTimeField for an input that opens a picker.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== Calendar
+
+Keep the selected date in component state. In single mode, clearing a date returns undefined.
+
+[source,tsx]
+----
+import * as React from "react"
+import { Calendar } from "mfront-ui"
+
+export function CalendarExample() {
+    const [date, setDate] = React.useState<Date | undefined>()
+
+    return (
+        <Calendar selectionMode="single" selected={date} onSelect={value => setDate(value instanceof Date ? value : undefined)} />
+    )
+}
+----
+
+== DateTimeField
+
+Use dateInputType to choose single or range selection. Enable showTimePicker when the time is relevant.
+
+[source,tsx]
+----
+import { DateTimeField } from "mfront-ui"
+
+export function DateTimeFieldExample() {
+    return (
+        <DateTimeField name="appointment" label="Appointment" dateInputType="single" showTimePicker />
+    )
+}
+----

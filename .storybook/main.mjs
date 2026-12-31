@@ -8,7 +8,7 @@ export default {
     viteFinal(config) {
         config.plugins = [...(config.plugins ?? []), tailwindcss()]
         config.resolve ??= {}
-        config.resolve.dedupe = ["react", "react-dom"]
+        config.resolve.dedupe = ["react", "react-dom", "react-router", "mfront-ui"]
         return config
     },
 }

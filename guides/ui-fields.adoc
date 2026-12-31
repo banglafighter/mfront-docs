@@ -1,0 +1,107 @@
+= Inputs and field groups
+
+Use Input or Textarea for a native control, InputField for a labeled control, and FieldGenerator to render a registered form.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== Input
+
+Use a native input type and a name. Pair the input with a label.
+
+[source,tsx]
+----
+import { Input } from "mfront-ui"
+
+export function InputExample() {
+    return (
+        <label>Search courses<Input name="course" type="search" placeholder="Course title" /></label>
+    )
+}
+----
+
+== Textarea
+
+Use a named multiline field for notes. Set rows to choose its initial height.
+
+[source,tsx]
+----
+import { Textarea } from "mfront-ui"
+
+export function TextareaExample() {
+    return (
+        <label>Notes<Textarea name="notes" rows={4} placeholder="Add a note" /></label>
+    )
+}
+----
+
+== InputFrame
+
+The element callback receives the label ID. Pass it to the field so clicking the label focuses it.
+
+[source,tsx]
+----
+import { InputFrame, Input } from "mfront-ui"
+
+export function InputFrameExample() {
+    return (
+        <InputFrame label="Reference" hintsText="Use the code on your receipt." element={id => <Input id={id} name="reference" type="text" />} />
+    )
+}
+----
+
+== InputField
+
+Combine a label, field and hint. Set isError and errorText to display validation feedback.
+
+[source,tsx]
+----
+import { InputField } from "mfront-ui"
+
+export function InputFieldExample() {
+    return (
+        <InputField name="email" type="email" label="Email" required hintsText="Use your work address." placeholder="name@example.org" />
+    )
+}
+----
+
+== FieldGroup
+
+Attach units or other content to an input using startItems and endItems.
+
+[source,tsx]
+----
+import { FieldGroup } from "mfront-ui"
+
+export function FieldGroupExample() {
+    return (
+        <FieldGroup name="price" label="Price" type="text" startItems={[{ itemType: "text", content: "$" }]} endItems={[{ itemType: "text", content: "USD" }]} />
+    )
+}
+----
+
+== FieldGenerator
+
+Register named fields on a single engine. Call getFieldValues when the user submits the form.
+
+[source,tsx]
+----
+import * as React from "react"
+import { FieldGenerator, useFieldEngine, Button } from "mfront-ui"
+
+export function FieldGeneratorExample() {
+    const engine = useFieldEngine()
+    const [result, setResult] = React.useState("")
+    engine.registerFields(spec => spec.text({ name: "name", label: "Name" }).email({ name: "email", label: "Email" }))
+
+    return (
+        <form className="grid gap-4" onSubmit={event => {
+            event.preventDefault()
+            setResult(JSON.stringify(engine.getFieldValues()))
+        }}>
+            <FieldGenerator engine={engine} cols={1} gap={3} />
+            <Button type="submit">Read values</Button>
+            <output>{result}</output>
+        </form>
+    )
+}
+----

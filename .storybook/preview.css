@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --background: oklch(0.9842 0.0034 247.86);
+    --foreground: oklch(0.3182 0.0385 257.77);
 
     --primary: oklch(0.205 0 0);
     --primary-foreground: oklch(0.985 0 0);
@@ -54,8 +54,8 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
+    --background: oklch(0.2215 0.0235 262.33);
+    --foreground: oklch(0.9288 0.0126 255.51);
 
     --primary: oklch(0.922 0 0);
     --primary-foreground: oklch(0.205 0 0);

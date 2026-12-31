@@ -1,0 +1,89 @@
+= Button
+
+Import `Button` from `mfront-ui`. The application adapter chooses the implementation. In Storybook, open *Open Source → Components → Button*. Compare all variants in *Overview*, change props in *Playground*, or try *Form Actions*.
+
+== Save changes on click
+
+Use a regular button for actions that should leave the current form open. The default type is `button`.
+
+[source,tsx]
+----
+import { Button } from "mfront-ui"
+
+export function SaveButton({ save, saving }: { save: () => void, saving: boolean }) {
+    return (
+        <Button onClick={save} disabled={saving}>
+            {saving ? "Saving…" : "Save changes"}
+        </Button>
+    )
+}
+----
+
+== Choose a variant and size
+
+The Tailwind provider defaults to `primary` and `default`. Choose a variant by the action's meaning. The application theme supplies its colors.
+
+* `variant` supports `primary`, `secondary`, `info`, `success`, `warning`, `danger`, `outline`, `link` and `ghost`.
+* Text sizes are `xs`, `sm`, `default` and `lg`.
+* Icon sizes are `iconXs`, `iconSm`, `icon` and `iconLg`. Give every icon-only button an accessible name.
+* Native attributes include `disabled`, `onClick`, `className` and `aria-label`. The Tailwind implementation keeps `aux` off the HTML element.
+
+[source,tsx]
+----
+import { Button } from "mfront-ui"
+
+export function CloseButton({ close }: { close: () => void }) {
+    return (
+        <Button size="iconSm" variant="ghost" aria-label="Close" onClick={close}>
+            <span aria-hidden="true">×</span>
+        </Button>
+    )
+}
+----
+
+== Submit and reset a form
+
+Use `submit` to run the form handler. Use `reset` to restore the initial value of an uncontrolled field. The link variant still renders a button.
+
+[source,tsx]
+----
+import { Button } from "mfront-ui"
+
+export function NameForm({ save }: { save: (data: FormData) => void }) {
+    return (
+        <form onSubmit={event => {
+            event.preventDefault()
+            save(new FormData(event.currentTarget))
+        }}>
+            <label>Name <input name="name" required /></label>
+            <Button type="submit">Save</Button>
+            <Button type="reset" variant="outline">Reset</Button>
+        </form>
+    )
+}
+----
+
+== Register the Tailwind implementation
+
+In your application's existing `AppAdapter`, return the Tailwind implementation from `setUIAdapter()`. Keep any other registrations your application uses. The application needs `mfront`, `mfront-ui` and `mfront-ui-tailwind`.
+
+[source,ts]
+----
+import { MAdapter } from "mfront"
+import { TailwindUIImplementation } from "mfront-ui-tailwind"
+
+export default class AppAdapter extends MAdapter {
+    override setCentralUI() { return null }
+    override setSuspense() { return null }
+    override setUIAdapter() { return TailwindUIImplementation }
+}
+----
+
+Import the provider stylesheet in the application's CSS entry point before the application's light and dark theme values. Define semantic variables such as `--primary`, `--primary-foreground`, `--ring` and `--radius` in your theme.
+
+[source,css]
+----
+@import "mfront-ui-tailwind/style";
+----
+
+If the page says `Button not implemented`, check that the registered adapter provides `component.Button`. If the provider is missing, render the page within the application bootstrapped by MFront.

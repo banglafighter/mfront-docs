@@ -1,0 +1,80 @@
+= Buttons and indicators
+
+Use ButtonGroup to arrange actions. Use Badge for status and Loader to indicate pending work.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== ButtonGroup
+
+Group related actions. Set orientation to vertical to stack them.
+
+[source,tsx]
+----
+import { ButtonGroup, Button } from "mfront-ui"
+
+export function ButtonGroupExample() {
+    return (
+        <ButtonGroup>
+            <Button variant="outline">Back</Button>
+            <Button>Continue</Button>
+        </ButtonGroup>
+    )
+}
+----
+
+== Badge
+
+Use a short text label for each status so color is never the only signal.
+
+[source,tsx]
+----
+import { Badge } from "mfront-ui"
+
+export function BadgeExample() {
+    return (
+        <div className="flex flex-wrap gap-2">
+            <Badge>New</Badge>
+            <Badge variant="success">Paid</Badge>
+            <Badge variant="warning">Pending</Badge>
+            <Badge variant="danger">Overdue</Badge>
+            <Badge variant="outline">Draft</Badge>
+        </div>
+    )
+}
+----
+
+== Separator
+
+Divide related sections. Give a vertical separator a parent with a defined height.
+
+[source,tsx]
+----
+import { Separator } from "mfront-ui"
+
+export function SeparatorExample() {
+    return (
+        <div className="grid gap-3">
+            <strong>Order summary</strong>
+            <Separator />
+            <span>Total: $48</span>
+        </div>
+    )
+}
+----
+
+== Loader
+
+Show progress during a pending operation. Provide a text status for assistive technology.
+
+[source,tsx]
+----
+import { Loader } from "mfront-ui"
+
+export function LoaderExample() {
+    return (
+        <div role="status" className="flex items-center gap-3">
+            <Loader size="sm" /> Loading records…
+        </div>
+    )
+}
+----

@@ -1,0 +1,46 @@
+= File selection and camera
+
+Use FileField to select existing files. Camera captures a new photo. Both examples keep the data local.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== FileField
+
+Choose a local file or drop one on the field. The size limit is in bytes. Selecting a file does not upload it.
+
+[source,tsx]
+----
+import { FileField } from "mfront-ui"
+
+export function FileFieldExample() {
+    return (
+        <FileField name="attachment" label="Attachment" maxSize={5242880} maxFiles={1} />
+    )
+}
+----
+
+== Camera
+
+Start the camera only after a user action. A secure context and browser permission are required. The example displays the captured file name locally and never uploads the picture.
+
+[source,tsx]
+----
+import * as React from "react"
+import { Camera, Button } from "mfront-ui"
+
+export function CameraExample() {
+    const [active, setActive] = React.useState(false)
+    const [fileName, setFileName] = React.useState("")
+
+    return (
+        <div>
+            <Button onClick={() => setActive(!active)}>{active ? "Close camera" : "Open camera"}</Button>
+            {active && <Camera autoStart onCancel={() => setActive(false)} onCapture={file => {
+                setFileName(file.name)
+                setActive(false)
+            }} />}
+            <output>{fileName}</output>
+        </div>
+    )
+}
+----

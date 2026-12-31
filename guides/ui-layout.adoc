@@ -1,0 +1,89 @@
+= Cards, items and layout
+
+Compose content from small parts. The examples show which child components belong together.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== Card
+
+Compose a header, content and footer. Use CardAction for a status or trailing control.
+
+[source,tsx]
+----
+import * as React from "react"
+import { Card, CardHeader, CardTitle, CardSubTitle, CardAction, CardBody, CardFooter, Badge, Button } from "mfront-ui"
+
+export function CardExample() {
+    const [joined, setJoined] = React.useState(false)
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Design systems</CardTitle>
+                <CardSubTitle>Workshop · 45 minutes</CardSubTitle>
+                <CardAction><Badge>Open</Badge></CardAction>
+            </CardHeader>
+            <CardBody>Learn how shared theme colors work.</CardBody>
+            <CardFooter><Button onClick={() => setJoined(true)} disabled={joined}>{joined ? "Joined" : "Join workshop"}</Button></CardFooter>
+        </Card>
+    )
+}
+----
+
+== Item
+
+Use an item for one row of information. Keep the title and secondary text inside ItemBody.
+
+[source,tsx]
+----
+import { Item, ItemMedia, ItemBody, ItemTitle, ItemSubTitle, ItemAction, Badge } from "mfront-ui"
+
+export function ItemExample() {
+    return (
+        <Item>
+            <ItemMedia>01</ItemMedia>
+            <ItemBody>
+                <ItemTitle>Quarterly report</ItemTitle>
+                <ItemSubTitle>Updated today</ItemSubTitle>
+            </ItemBody>
+            <ItemAction><Badge variant="success">Ready</Badge></ItemAction>
+        </Item>
+    )
+}
+----
+
+== Grid
+
+Set the column count on Grid. Each GridItem can span one or more columns.
+
+[source,tsx]
+----
+import { Grid, GridItem } from "mfront-ui"
+
+export function GridExample() {
+    return (
+        <Grid cols={3} gap={3}>
+            <GridItem colSpan={2} className="rounded-lg bg-secondary p-4 text-secondary-foreground">Overview</GridItem>
+            <GridItem className="rounded-lg bg-primary p-4 text-primary-foreground">Total</GridItem>
+            <GridItem colSpan="full" className="rounded-lg bg-muted p-4">Details</GridItem>
+        </Grid>
+    )
+}
+----
+
+== Image
+
+Supply alternative text and choose a shape or avatar size. Use fallbackSrc for a replacement URL.
+
+[source,tsx]
+----
+import { Image } from "mfront-ui"
+
+export function ImageExample() {
+    const image = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" fill="#c0eee0"/><circle cx="115" cy="42" r="18" fill="#fdce6e"/><path d="M0 145L55 40L110 145Z" fill="#125751"/><path d="M40 145L116 75L160 145Z" fill="#359981"/></svg>')
+
+    return (
+        <Image src={image} alt="Teal mountain illustration" shape="rounded" thumb="card" />
+    )
+}
+----

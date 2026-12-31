@@ -1,0 +1,112 @@
+= Menus, dialogs and toasts
+
+Use Dropdown for actions, Popover for contextual content and Dialog for a focused task. ToastBox displays brief feedback.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== Dropdown
+
+Set a trigger and an action on each menu item. Use the returned choice to update the page.
+
+[source,tsx]
+----
+import * as React from "react"
+import { Dropdown, Button } from "mfront-ui"
+
+export function DropdownExample() {
+    const [choice, setChoice] = React.useState("Choose an action")
+
+    return (
+        <div className="grid gap-3">
+            <Dropdown trigger={<Button>Actions</Button>} items={[
+                { nameContent: "Edit", action: () => setChoice("Edit") },
+                { nameContent: "Archive", action: () => setChoice("Archive") },
+            ]} />
+            <output>{choice}</output>
+        </div>
+    )
+}
+----
+
+== Popover
+
+Anchor a short explanation to the control that opens it.
+
+[source,tsx]
+----
+import { Popover, Button } from "mfront-ui"
+
+export function PopoverExample() {
+    return (
+        <Popover trigger={<Button variant="outline">Delivery details</Button>} title="Standard delivery" body="Orders leave the warehouse every weekday." />
+    )
+}
+----
+
+== Dialog
+
+Control visibility with open and onOpenChange. Use a title and description to explain the action.
+
+[source,tsx]
+----
+import * as React from "react"
+import { Dialog, DialogBody, DialogHeader, DialogTitle, DialogSubTitle, DialogFooter, Button } from "mfront-ui"
+
+export function DialogExample() {
+    const [open, setOpen] = React.useState(false)
+
+    return (
+        <>
+            <Button onClick={() => setOpen(true)}>Review order</Button>
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogBody>
+                    <DialogHeader>
+                        <DialogTitle>Review order</DialogTitle>
+                        <DialogSubTitle>Two items are ready.</DialogSubTitle>
+                    </DialogHeader>
+                    <p>Total: $48</p>
+                    <DialogFooter><Button onClick={() => setOpen(false)}>Done</Button></DialogFooter>
+                </DialogBody>
+            </Dialog>
+        </>
+    )
+}
+----
+
+== DialogGenerator
+
+Keep one dialog engine per dialog. Use its open and close methods to control the generated layout.
+
+[source,tsx]
+----
+import { DialogGenerator, useDialogEngine, Button } from "mfront-ui"
+
+export function DialogGeneratorExample() {
+    const engine = useDialogEngine()
+
+    return (
+        <>
+            <Button onClick={() => engine.open()}>Show receipt</Button>
+            <DialogGenerator engine={engine} title="Receipt" subTitle="Order #1024" body={<p>Paid in full.</p>} footer={<Button onClick={() => engine.close()}>Close</Button>} />
+        </>
+    )
+}
+----
+
+== ToastBox
+
+Mount one ToastBox in the application's central UI. The registered toast action handles calls from pages and services. The example mounts its own box for isolation.
+
+[source,tsx]
+----
+import { ToastBox, toast, Button } from "mfront-ui"
+
+export function ToastBoxExample() {
+    return (
+        <>
+            <ToastBox position="topRight" />
+            <Button onClick={() => toast({ type: "success", message: "Changes saved" })}>Save changes</Button>
+        </>
+    )
+}
+----

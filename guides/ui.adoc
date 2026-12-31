@@ -2,6 +2,25 @@
 
 Use native HTML directly or supply an application-specific implementation. Import `useUI` and `UIAdapterData` from `mfront-ui`. Applications importing these names should declare that package directly.
 
+== Use the Tailwind components
+
+Register the implementation once in the application adapter. Use the component names from `mfront-ui` in views. The framework reads the adapter at boot. Mount one toast container for notifications across pages.
+
+[source,tsx]
+----
+import { MAdapter } from "mfront"
+import { ToastBox } from "mfront-ui"
+import { TailwindUIImplementation } from "mfront-ui-tailwind"
+
+export default class AppAdapter extends MAdapter {
+    override setCentralUI() { return <ToastBox /> }
+    override setSuspense() { return null }
+    override setUIAdapter() { return TailwindUIImplementation }
+}
+----
+
+Import `mfront-ui-tailwind/style` in the application stylesheet and define light and dark CSS variables there. The Storybook preview stylesheet supplies a working example. Components use the provider mounted by MFront. A missing component registration displays the component name followed by “not implemented”.
+
 == Register a component and an action
 
 This complete `app-adapter.tsx` example registers a custom badge and a simple message action. Replace the alert with your own notification system when ready.

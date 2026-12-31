@@ -1,0 +1,59 @@
+= Selection fields
+
+Choose CheckField for a binary option, RadioButtonField for visible alternatives, or SelectField for a longer list.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== CheckField
+
+Use a checkbox for an independent choice or a switch for a setting.
+
+[source,tsx]
+----
+import { CheckField } from "mfront-ui"
+
+export function CheckFieldExample() {
+    return (
+        <div className="grid gap-4">
+            <CheckField name="receipt" label="Email a receipt" type="checkbox" />
+            <CheckField name="reminder" label="Enable reminders" type="switch" />
+        </div>
+    )
+}
+----
+
+== RadioButtonField
+
+Give each option a distinct value. Select one delivery method at a time.
+
+[source,tsx]
+----
+import { RadioButtonField } from "mfront-ui"
+
+export function RadioButtonFieldExample() {
+    return (
+        <RadioButtonField name="delivery" label="Delivery" variant="segmented" options={[
+            { label: "Standard", value: "standard" },
+            { label: "Express", value: "express" },
+        ]} />
+    )
+}
+----
+
+== SelectField
+
+Map option properties with labelKey and valueKey. Add multiple to allow several choices.
+
+[source,tsx]
+----
+import { SelectField } from "mfront-ui"
+
+export function SelectFieldExample() {
+    return (
+        <SelectField name="city" label="City" labelKey="name" valueKey="id" options={[
+            { id: "dac", name: "Dhaka" },
+            { id: "syl", name: "Sylhet" },
+        ]} />
+    )
+}
+----

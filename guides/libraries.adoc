@@ -6,7 +6,9 @@ Choose the package by the code you are writing.
 |===
 |Import path |Use
 |`mfront` |Boot, configuration, registry, module, routes, hooks, HTTP contracts, storage, state, translations and shared utilities
-|`mfront-ui` |UI contracts, component props and `useUI`
+|`mfront-ui` |Public components, field, dialog and table engines, `toast` and `useUI`
+|`mfront-ui-tailwind` |Register `TailwindUIImplementation` in the application adapter
+|`mfront-ui-tailwind/style` |Import the theme mappings from your CSS entry point
 |`mfront-config` |Build settings and `defineConfig`
 |`mfront-config/vite` |Vite configuration factory
 |`mfront-config/tsconfig.browser.json` |Shared browser TypeScript preset

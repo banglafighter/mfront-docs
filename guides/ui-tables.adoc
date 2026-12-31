@@ -1,0 +1,78 @@
+= Tables and pagination
+
+Write table markup directly or define columns with a table engine. Pagination reports page changes to your application.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== Table
+
+Compose a table with a header, body and totals. Use a header cell to describe each column.
+
+[source,tsx]
+----
+import { Table, THead, TFoot, TBody, TR, TH, TD } from "mfront-ui"
+
+export function TableExample() {
+    return (
+        <Table>
+            <THead><TR><TH>Item</TH><TH>Quantity</TH></TR></THead>
+            <TBody>
+                <TR><TD>Notebook</TD><TD>2</TD></TR>
+                <TR><TD>Pen</TD><TD>3</TD></TR>
+            </TBody>
+            <TFoot><TR><TD>Total</TD><TD>5</TD></TR></TFoot>
+        </Table>
+    )
+}
+----
+
+== TableGenerator
+
+Register columns once and pass rows to loadData. Match each column name to a property on the row.
+
+[source,tsx]
+----
+import * as React from "react"
+import { TableGenerator, useTableEngine } from "mfront-ui"
+
+export function TableGeneratorExample() {
+    const engine = useTableEngine()
+    engine.registerColumns(() => [
+        { name: "course", label: "Course" },
+        { name: "seats", label: "Seats" },
+    ])
+    React.useEffect(() => {
+        engine.loadData([{ course: "Design", seats: 12 }, { course: "History", seats: 8 }])
+    }, [])
+
+    return (
+        <TableGenerator engine={engine} />
+    )
+}
+----
+
+== Pagination
+
+Keep currentPage and itemPerPage in state. Reset the page when the number of rows changes.
+
+[source,tsx]
+----
+import * as React from "react"
+import { Pagination } from "mfront-ui"
+
+export function PaginationExample() {
+    const [page, setPage] = React.useState(1)
+    const [limit, setLimit] = React.useState(25)
+
+    return (
+        <div className="grid gap-3">
+            <output>Page {page} · {limit} rows per page</output>
+            <Pagination totalPage={Math.ceil(240 / limit)} currentPage={page} itemPerPage={limit}
+                onChangePagination={setPage} onChangeItemPerPage={value => {
+                    setLimit(value)
+                    setPage(1)
+                }} />
+        </div>
+    )
+}
+----

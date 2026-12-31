@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Use Node.js 24+ and pnpm 12.4.2. Check out `mfront-docs` and `mfront-ui-stories` side by side before installing. Run these commands from `mfront-docs`.
+Use Node.js 24+ and pnpm 12.4.2. Use the MFront workspace with `mfront-docs`, `mfront-ui-stories`, `mfront-ui-tailwind`, `mfront-ui`, `mfront`, `mfront-core`, `mfront-config` and `mfront-runtime` as sibling checkouts. Run `pnpm install` in the workspace root first. Run these commands from `mfront-docs`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -15,7 +15,7 @@ In a second terminal, also in `mfront-docs`, start the open-source Storybook.
 pnpm storybook
 ```
 
-Open the **Storybook** link in the docs navigation or visit [localhost:6006](http://localhost:6006/). Choose **Open Source → Getting started → Playground** and edit the heading in Controls. The preview updates as you edit. The development server reserves port 6006 so the link stays predictable.
+Open the **Storybook** link in the docs navigation or visit [localhost:6006](http://localhost:6006/). Use **Open Source → Components** to browse the examples. Choose **Button → Playground** and change the variant in Controls. The preview updates as you edit. The development server reserves port 6006 so the link stays predictable.
 
 ## Edit guides
 
@@ -32,7 +32,7 @@ Add new pages to the sidebar in `docs/.vitepress/config.mjs`. Keep examples on t
 
 The build creates one output directory, `docs/.vitepress/dist`. VitePress builds first and clears that directory. Storybook then writes to its `storybook/` subdirectory. Run `pnpm build:storybook` to refresh only the stories. Set `DOC_BASE` to a path such as `/latest/` for both build and preview when testing a versioned site.
 
-The local `link:../mfront-ui-stories` dependency reads the sibling checkout directly. A build server must check out both repositories in the same layout. Pin matching revisions for releases. No deployment runs from this package.
+The local `link:../mfront-ui-stories` dependency reads the sibling checkout directly. A build server needs the same workspace layout and dependencies. Pin matching revisions for releases. No deployment runs from this package.
 
 ## Static knowledge index
 

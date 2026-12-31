@@ -1,0 +1,134 @@
+= Adding examples to MFront Storybook
+
+Each component has one story file. Each named export in that file is an example in the sidebar. To add an example to Item, open `stories/item.stories.jsx`. To introduce a component, start a new file under `stories/` in `mfront-ui-stories`.
+
+== Run Storybook locally
+
+Keep `mfront-ui-stories`, `mfront-ui`, `mfront-ui-tailwind`, `mfront` and `mfront-docs` together in the development workspace. Install workspace dependencies first. The docs project runs Storybook and links to these local packages.
+
+From the workspace root, run the following commands with Node.js 24 or newer.
+
+[source,sh]
+----
+cd mfront-dependency/mfront-docs
+pnpm install --frozen-lockfile
+pnpm storybook
+----
+
+Open http://localhost:6006/[Storybook] and select *Open Source → Components*. Leave the server running while editing. If it is already running, use the existing tab. The server uses port 6006 and will stop if the port is occupied.
+
+== Add an example to an existing component
+
+For example, to show an account with two columns, append this function to `stories/item.stories.jsx`. That file already imports the components below. Keep its existing default export.
+
+[source,jsx]
+----
+export function AccountSummary() {
+    return (
+        <Item variant="outline">
+            <ItemMedia>AR</ItemMedia>
+            <ItemBody>
+                <ItemTitle>Amina Rahman</ItemTitle>
+                <ItemSubTitle>Software Engineer</ItemSubTitle>
+            </ItemBody>
+            <ItemBody>
+                <ItemTitle>AC-104</ItemTitle>
+                <ItemSubTitle>Account ID</ItemSubTitle>
+            </ItemBody>
+        </Item>
+    )
+}
+----
+
+Save and open *Open Source → Components → Item → Account Summary*. The export name supplies the example name. For an avatar with fallback initials, see the existing `ProfileImage` example in the same file.
+
+== Create a new component story
+
+Use a lowercase filename such as `stories/status-badge.stories.jsx`. The example below uses the existing public Badge API. Replace Badge and its props with your component. If a file already exists for that component, add a named export there instead.
+
+[source,jsx]
+----
+import React from "react"
+import { Badge } from "mfront-ui"
+
+export default {
+    title: "Components/StatusBadge",
+    component: Badge,
+    parameters: { layout: "centered" },
+    argTypes: {
+        variant: { control: "select", options: ["success", "secondary"] },
+        children: { control: "text", name: "Label" },
+    },
+}
+
+export const Playground = {
+    args: { variant: "success", children: "Ready" },
+}
+
+export const Pending = {
+    args: { variant: "secondary", children: "Pending" },
+}
+----
+
+* `title` sets the sidebar path. `index.mjs` adds *Open Source* automatically and discovers nested `.stories.jsx` and `.stories.tsx` files.
+* `component` tells Storybook what to render. Import the public component from `mfront-ui` so the example exercises the registered adapter.
+* `args` supplies initial props. Change them in *Controls* to try different values.
+* `argTypes` defines the available controls. Use choices supported by the public prop type.
+* Use `layout: "padded"` for forms and lists, or `"centered"` for small components.
+
+If the component itself is new, check its public export in `mfront-ui` and adapter registration in `mfront-ui-tailwind/src/ui-implementation.ts` before adding stories.
+
+== Show interaction
+
+Use a function when readers need to see what a click or selection changes. For example, this export can use the existing imports in `stories/button.stories.jsx`.
+
+[source,jsx]
+----
+export function ClickCounter() {
+    const [count, setCount] = useState(0)
+
+    return (
+        <Button onClick={() => setCount(value => value + 1)}>
+            Clicks {count}
+        </Button>
+    )
+}
+----
+
+Keep state local to the example. Use fictional records, local images and simulated responses. For remote search, show loading, results and an empty response. For uploads, let the reader choose a file without sending it to a live service.
+
+== Choose examples for review
+
+* *Button* — Variants, sizes, icons, disabled state and click feedback
+* *Item* — Text, icon, image, fallback initials, two bodies and actions
+* *SelectField* — Single and multiple selection, search, tags, remote options and empty results
+
+Treat these as coverage suggestions. Check each example against the component contract. Use the paintbrush toolbar to check both *Light* and *Dark*, then try a narrow viewport. Check keyboard interaction and visible focus for interactive controls.
+
+== Update the written guide
+
+The following paths are relative to the sibling `mfront-docs` project.
+
+. Edit the matching AsciiDoc source under `guides/`. For Item, use `guides/ui-layout.adoc`. For Button, use `guides/button.adoc`.
+. Explain when to use the component, show its public imports and include a small working example. Give readers its Storybook sidebar path.
+. Run `pnpm start` from `mfront-docs` to generate and preview the written guides. Edit the AsciiDoc source because generation replaces the Markdown output.
+
+For a local production check, run these commands from `mfront-docs`.
+
+[source,sh]
+----
+pnpm build
+pnpm preview
+----
+
+Open the printed preview URL and visit `/storybook/` on the same server. For a Storybook-only build, use `pnpm build:storybook`. The output goes to `docs/.vitepress/dist/storybook`. These commands do not publish anything.
+
+== Troubleshooting
+
+* *Story missing* — Check the filename suffix, unique title and named export. Restart Storybook if a new file is still missing.
+* *Controls change but the preview stays the same* — If using a custom render function, pass its args to the component, for example `render: args => <Badge {...args} />`.
+* *Component unavailable* — Check the public export, adapter registration and local package links.
+* *Styles missing* — Check `mfront-docs/.storybook/preview.css` and use complete Tailwind class names.
+* *Router context missing* — The host currently provides a memory router only for Sidebar. A new route-dependent example needs a router decorator.
+
+Keep open-source examples here. Premium and private packages can inherit the shared stories by importing the parent package’s stories array and appending their own directory and add their own examples without duplicating files.

@@ -1,0 +1,68 @@
+= Sidebar, tabs and accordion
+
+Sidebar operates inside an application route. Tabs switch visible content and accordion panels expand in place.
+
+In Storybook, open *Open Source → Components* and choose a component below. These examples use the public exports from `mfront-ui` inside an application with a registered UI adapter.
+
+== Sidebar
+
+Place the sidebar and its content under the same provider inside an MFront route. Use a unique stateStoreName to keep each sidebar's saved state separate.
+
+[source,tsx]
+----
+import * as React from "react"
+import { SidebarProvider, Sidebar, SidebarContent, SidebarToggler } from "mfront-ui"
+
+export function SidebarExample() {
+    const [page, setPage] = React.useState("Overview")
+
+    return (
+        <SidebarProvider stateStoreName="example-course-sidebar">
+            <Sidebar header={<strong>Courses</strong>} menu={[{ single: [
+                { menuContent: "Overview", action: () => setPage("Overview") },
+                { menuContent: "Schedule", action: () => setPage("Schedule") },
+            ] }]} />
+            <SidebarContent className="p-6">
+                <SidebarToggler aria-label="Toggle sidebar" />
+                <h2>{page}</h2>
+            </SidebarContent>
+        </SidebarProvider>
+    )
+}
+----
+
+== Tab
+
+Use a unique tabId per panel. Match defaultTabId to the initially selected panel.
+
+[source,tsx]
+----
+import { Tab } from "mfront-ui"
+
+export function TabExample() {
+    return (
+        <Tab defaultTabId="details" items={[
+            { tabId: "details", labelContent: "Details", component: "Order #1024" },
+            { tabId: "delivery", labelContent: "Delivery", component: "Delivery in two days." },
+        ]} />
+    )
+}
+----
+
+== Accordion
+
+Give each panel a stable accordionId. Set defaultAccordionId to open one panel on first render.
+
+[source,tsx]
+----
+import { Accordion } from "mfront-ui"
+
+export function AccordionExample() {
+    return (
+        <Accordion defaultAccordionId="hours" items={[
+            { accordionId: "hours", labelContent: "Opening hours", component: "Monday to Friday, 9 am to 5 pm." },
+            { accordionId: "visit", labelContent: "Plan a visit", component: "Please book a time in advance." },
+        ]} />
+    )
+}
+----
