@@ -1,0 +1,4216 @@
+{
+  "schemaVersion": 1,
+  "sections": [
+    {
+      "id": "adapter.html",
+      "guide": "Application adapter",
+      "title": "Application adapter",
+      "url": "adapter.html",
+      "description": "An application adapter defines the UI and services that surround every page. Start with native HTML and the standard HTTP client. Add custom behavior one method at a time.",
+      "symbols": [],
+      "keywords": [
+        "application",
+        "adapter"
+      ],
+      "examples": []
+    },
+    {
+      "id": "adapter.html#minimal-appadapter",
+      "guide": "Application adapter",
+      "title": "Minimal AppAdapter",
+      "url": "adapter.html#minimal-appadapter",
+      "description": "Save this class as src/config/app-adapter.tsx. Return elements from the two rendering methods. Put hooks inside the components they return.\nInstall the adapter with adapter = new AppAdapter() in AppRegistry. Open a lazy page and then trigger a request. The first message concerns page code, while the counter follows requests that opted into loading.",
+      "symbols": [
+        "MAdapter",
+        "useAppContext"
+      ],
+      "keywords": [
+        "application",
+        "adapter",
+        "minimal",
+        "appadapter",
+        "madapter",
+        "useappcontext"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MAdapter, useAppContext } from \"mfront\"\n\nfunction BusyIndicator() {\n    const pending = useAppContext(state => state.loadingCount)\n    if (pending === 0) {\n        return null\n    }\n    return <p role=\"status\">Loading {pending} request(s)…</p>\n}\n\nexport default class AppAdapter extends MAdapter {\n    override setCentralUI() {\n        return <BusyIndicator />\n    }\n\n    override setSuspense() {\n        return <p role=\"status\">Opening page…</p>\n    }\n\n    override setUIAdapter() {\n        return {}\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "adapter.html#which-methods-should-i-override",
+      "guide": "Application adapter",
+      "title": "Which methods should I override?",
+      "url": "adapter.html#which-methods-should-i-override",
+      "description": "Method Required What to return setCentralUI() Yes Persistent UI such as a global request indicator, or null. setSuspense() Yes A fallback while lazy content loads, or null. setUIAdapter() Yes Optional components and actions. Return {} for plain HTML. setHTTPClient() No A client implementing the public HTTPClient interface. Inherit the default for ordinary requests. setStaticConfig() No An application-specific object, or leave it undefined.\nThe central UI is inside the adapter provider and outside the router. It can read useAppContext and useHTTPClient. Put controls requiring useRoute inside a layout or page.",
+      "symbols": [],
+      "keywords": [
+        "setcentralui",
+        "setsuspense",
+        "setuiadapter",
+        "sethttpclient",
+        "setstaticconfig",
+        "useappcontext",
+        "usehttpclient",
+        "useroute",
+        "application",
+        "adapter",
+        "which",
+        "methods",
+        "should",
+        "override"
+      ],
+      "examples": []
+    },
+    {
+      "id": "adapter.html#use-a-client-supplied-by-the-host",
+      "guide": "Application adapter",
+      "title": "Use a client supplied by the host",
+      "url": "adapter.html#use-a-client-supplied-by-the-host",
+      "description": "This optional variation accepts an already implemented client. Keeping the constructor argument optional preserves the default client when none is supplied.\nA replacement implements setAppContext, request, get, post, put and delete. Boot passes a getter into setAppContext. Call the getter at request time to see current settings. The replacement owns its URL resolution, balanced loading, cancellation, progress and callbacks. Changing only the API URL belongs in AppConfig.\nSee static configuration for menu data and UI adapters for custom components and actions.",
+      "symbols": [
+        "HTTPClient"
+      ],
+      "keywords": [
+        "setappcontext",
+        "appconfig",
+        "application",
+        "adapter",
+        "use",
+        "client",
+        "supplied",
+        "by",
+        "the",
+        "host",
+        "httpclient"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import type { HTTPClient } from \"mfront\"\nimport AppAdapter from \"./app-adapter\"\n\nexport class CustomAdapter extends AppAdapter {\n    constructor(private readonly client?: HTTPClient) {\n        super()\n    }\n\n    override setHTTPClient(): HTTPClient {\n        return this.client ?? super.setHTTPClient()\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "build.html",
+      "guide": "Configure TypeScript and Vite with mfront-config",
+      "title": "Configure TypeScript and Vite with mfront-config",
+      "url": "build.html",
+      "description": "The UI package uses tsconfig.json for compiler rules, mfront.config.ts for application build settings and vite.config.ts to connect those settings to Vite. Application defaults belong in AppConfig.",
+      "symbols": [],
+      "keywords": [
+        "tsconfig.json",
+        "mfront.config.ts",
+        "vite.config.ts",
+        "configure",
+        "typescript",
+        "and",
+        "vite",
+        "with",
+        "mfront",
+        "config"
+      ],
+      "examples": []
+    },
+    {
+      "id": "build.html#typescript-for-a-browser-application",
+      "guide": "Configure TypeScript and Vite with mfront-config",
+      "title": "TypeScript for a browser application",
+      "url": "build.html#typescript-for-a-browser-application",
+      "description": "Install the type packages named by the configuration in the consuming UI package. The browser preset provides JSX support and the shared CSS declaration. A feature package that only compiles src can inherit the preset’s React types. Overriding types or files replaces that inherited list.",
+      "symbols": [],
+      "keywords": [
+        "configure",
+        "typescript",
+        "and",
+        "vite",
+        "with",
+        "mfront",
+        "config",
+        "for",
+        "browser",
+        "application"
+      ],
+      "examples": [
+        {
+          "language": "json",
+          "code": "{\n  \"extends\": \"mfront-config/tsconfig.browser.json\",\n  \"compilerOptions\": {\n    \"allowImportingTsExtensions\": true,\n    \"types\": [\"react\", \"react-dom\", \"vite/client\", \"node\"]\n  },\n  \"include\": [\"src\", \"*.config.ts\"]\n}"
+        }
+      ]
+    },
+    {
+      "id": "build.html#build-settings-in-mfront-config-ts",
+      "guide": "Configure TypeScript and Vite with mfront-config",
+      "title": "Build settings in mfront.config.ts",
+      "url": "build.html#build-settings-in-mfront-config-ts",
+      "description": "The mobile target is optional. It selects settings for a web bundle and supplies the platform to routes. The example does not produce a native package.",
+      "symbols": [
+        "defineConfig"
+      ],
+      "keywords": [
+        "configure",
+        "typescript",
+        "and",
+        "vite",
+        "with",
+        "mfront",
+        "config",
+        "build",
+        "settings",
+        "in",
+        "ts",
+        "defineconfig"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { defineConfig } from \"mfront-config\"\n\nexport default defineConfig({\n    name: \"directory\",\n    open: true,\n    base: \"/\",\n    platforms: {\n        web: { port: 1204, buildDir: \"dist\" },\n        mobile: { port: 1205, buildDir: \"dist-mobile\" },\n    },\n    publicEnvKeys: [\"PAGE_SIZE\"],\n})"
+        }
+      ]
+    },
+    {
+      "id": "build.html#vite-entry-in-vite-config-ts",
+      "guide": "Configure TypeScript and Vite with mfront-config",
+      "title": "Vite entry in vite.config.ts",
+      "url": "build.html#vite-entry-in-vite-config-ts",
+      "description": "The factory enables React and Tailwind plugins. Use your own CSS if preferred. For an application outside the default workspace layout, set envDir relative to the UI root. The default is../../../uienv.",
+      "symbols": [
+        "createViteConfig"
+      ],
+      "keywords": [
+        "envdir",
+        "configure",
+        "typescript",
+        "and",
+        "vite",
+        "with",
+        "mfront",
+        "config",
+        "entry",
+        "in",
+        "ts",
+        "createviteconfig"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { createViteConfig } from \"mfront-config/vite\"\nimport config from \"./mfront.config.ts\"\n\nexport default createViteConfig({ ...config, root: import.meta.dirname })"
+        }
+      ]
+    },
+    {
+      "id": "build.html#choose-the-target",
+      "guide": "Configure TypeScript and Vite with mfront-config",
+      "title": "Choose the target",
+      "url": "build.html#choose-the-target",
+      "description": "Run these from the UI package where Vite is installed.\nUse a mobile mode only if you configured that platform. The shared factory checks the development port. If the configured port differs from the one Vite opens, use the URL in the terminal.",
+      "symbols": [],
+      "keywords": [
+        "configure",
+        "typescript",
+        "and",
+        "vite",
+        "with",
+        "mfront",
+        "config",
+        "choose",
+        "the",
+        "target"
+      ],
+      "examples": [
+        {
+          "language": "sh",
+          "code": "pnpm exec vite --mode web:staging\npnpm exec vite build --mode web:production\npnpm exec vite build --mode mobile:production"
+        }
+      ]
+    },
+    {
+      "id": "build.html#manage-workspace-dependency-versions",
+      "guide": "Configure TypeScript and Vite with mfront-config",
+      "title": "Manage workspace dependency versions",
+      "url": "build.html#manage-workspace-dependency-versions",
+      "description": "catalog.mjs in mfront-config provides shared package versions. The migration workspace’s root.pnpmfile.mjs merges them into pnpm’s default catalog. A local catalog entry in pnpm-workspace.yaml takes precedence in that workspace. Consumers of an installed package should use its exported mfront-config/catalog.mjs path once available to the hook. A fresh workspace must be able to resolve that import before installation.\nFor an existing workspace using this hook, add project-specific versions to the existing YAML and use \"catalog:\" in the package manifest.\nKeep the existing workspace package patterns. Reinstall from the workspace root when changing dependencies. Never edit an installed library to change a project version.",
+      "symbols": [],
+      "keywords": [
+        "catalog.mjs",
+        "configure",
+        "typescript",
+        "and",
+        "vite",
+        "with",
+        "mfront",
+        "config",
+        "manage",
+        "workspace",
+        "dependency",
+        "versions"
+      ],
+      "examples": [
+        {
+          "language": "yaml",
+          "code": "catalog:\n  typescript: \"~6.0.2\""
+        }
+      ]
+    },
+    {
+      "id": "button.html",
+      "guide": "Button",
+      "title": "Button",
+      "url": "button.html",
+      "description": "Import Button from mfront-ui. The application adapter chooses the implementation. In Storybook, open Open Source → Components → Button. Compare all variants in Overview, change props in Playground, or try Form Actions.",
+      "symbols": [],
+      "keywords": [
+        "button"
+      ],
+      "examples": []
+    },
+    {
+      "id": "button.html#save-changes-on-click",
+      "guide": "Button",
+      "title": "Save changes on click",
+      "url": "button.html#save-changes-on-click",
+      "description": "Use a regular button for actions that should leave the current form open. The default type is button.",
+      "symbols": [
+        "Button"
+      ],
+      "keywords": [
+        "button",
+        "save",
+        "changes",
+        "on",
+        "click"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Button } from \"mfront-ui\"\n\nexport function SaveButton({ save, saving }: { save: () => void, saving: boolean }) {\n    return (\n        <Button onClick={save} disabled={saving}>\n            {saving ? \"Saving…\" : \"Save changes\"}\n        </Button>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "button.html#choose-a-variant-and-size",
+      "guide": "Button",
+      "title": "Choose a variant and size",
+      "url": "button.html#choose-a-variant-and-size",
+      "description": "The Tailwind provider defaults to primary and default. Choose a variant by the action’s meaning. The application theme supplies its colors.\nvariant supports primary, secondary, info, success, warning, danger, outline, link and ghost. Text sizes are xs, sm, default and lg. Icon sizes are iconXs, iconSm, icon and iconLg. Give every icon-only button an accessible name. Native attributes include disabled, onClick, className and aria-label. The Tailwind implementation keeps aux off the HTML element.",
+      "symbols": [
+        "Button"
+      ],
+      "keywords": [
+        "iconxs",
+        "iconsm",
+        "iconlg",
+        "onclick",
+        "classname",
+        "button",
+        "choose",
+        "variant",
+        "and",
+        "size"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Button } from \"mfront-ui\"\n\nexport function CloseButton({ close }: { close: () => void }) {\n    return (\n        <Button size=\"iconSm\" variant=\"ghost\" aria-label=\"Close\" onClick={close}>\n            <span aria-hidden=\"true\">×</span>\n        </Button>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "button.html#submit-and-reset-a-form",
+      "guide": "Button",
+      "title": "Submit and reset a form",
+      "url": "button.html#submit-and-reset-a-form",
+      "description": "Use submit to run the form handler. Use reset to restore the initial value of an uncontrolled field. The link variant still renders a button.",
+      "symbols": [
+        "Button"
+      ],
+      "keywords": [
+        "button",
+        "submit",
+        "and",
+        "reset",
+        "form"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Button } from \"mfront-ui\"\n\nexport function NameForm({ save }: { save: (data: FormData) => void }) {\n    return (\n        <form onSubmit={event => {\n            event.preventDefault()\n            save(new FormData(event.currentTarget))\n        }}>\n            <label>Name <input name=\"name\" required /></label>\n            <Button type=\"submit\">Save</Button>\n            <Button type=\"reset\" variant=\"outline\">Reset</Button>\n        </form>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "button.html#register-the-tailwind-implementation",
+      "guide": "Button",
+      "title": "Register the Tailwind implementation",
+      "url": "button.html#register-the-tailwind-implementation",
+      "description": "In your application’s existing AppAdapter, return the Tailwind implementation from setUIAdapter(). Keep any other registrations your application uses. The application needs mfront, mfront-ui and mfront-ui-tailwind.\nImport the provider stylesheet in the application’s CSS entry point before the application’s light and dark theme values. Define semantic variables such as --primary, --primary-foreground, --ring and --radius in your theme.\nIf the page says Button not implemented, check that the registered adapter provides component.Button. If the provider is missing, render the page within the application bootstrapped by MFront.",
+      "symbols": [
+        "MAdapter",
+        "TailwindUIImplementation"
+      ],
+      "keywords": [
+        "appadapter",
+        "setuiadapter",
+        "component.button",
+        "button",
+        "register",
+        "the",
+        "tailwind",
+        "implementation",
+        "madapter",
+        "tailwinduiimplementation"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { MAdapter } from \"mfront\"\nimport { TailwindUIImplementation } from \"mfront-ui-tailwind\"\n\nexport default class AppAdapter extends MAdapter {\n    override setCentralUI() { return null }\n    override setSuspense() { return null }\n    override setUIAdapter() { return TailwindUIImplementation }\n}"
+        },
+        {
+          "language": "css",
+          "code": "@import \"mfront-ui-tailwind/style\";"
+        }
+      ]
+    },
+    {
+      "id": "configuration.html",
+      "guide": "Application configuration",
+      "title": "Application configuration",
+      "url": "configuration.html",
+      "description": "Use AppConfig for the values the running application needs. Keep the Vite server, platform selection and output directories in mfront.config.ts. Use static configuration for application-specific data such as navigation links.",
+      "symbols": [],
+      "keywords": [
+        "appconfig",
+        "application",
+        "configuration"
+      ],
+      "examples": []
+    },
+    {
+      "id": "configuration.html#define-defaults-once",
+      "guide": "Application configuration",
+      "title": "Define defaults once",
+      "url": "configuration.html#define-defaults-once",
+      "description": "Create src/config/app-config.ts. The five fields on MConfig are optional. Choose the ones your application uses.\napiBaseUrl supplies the default base for relative HTTP requests. With /api configured, use http.get(\"/students\") to request /api/students. assetsBaseUrl is available to your components when constructing asset URLs. defaultTitle applies when the page has no title or active override. Breakpoints are numeric settings for your layout code. Changing them does not change the routing platform.",
+      "symbols": [
+        "env",
+        "ENV_KEY",
+        "MConfig",
+        "env.string",
+        "ENV_KEY.API_BASE_URL",
+        "ENV_KEY.ASSETS_BASE_URL"
+      ],
+      "keywords": [
+        "apibaseurl",
+        "assetsbaseurl",
+        "defaulttitle",
+        "application",
+        "configuration",
+        "define",
+        "defaults",
+        "once",
+        "env",
+        "key",
+        "mconfig",
+        "string",
+        "api",
+        "base",
+        "url",
+        "assets"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { env, ENV_KEY, type MConfig } from \"mfront\"\n\nexport default class AppConfig implements MConfig {\n    apiBaseUrl = env.string(ENV_KEY.API_BASE_URL, \"/api\")\n    assetsBaseUrl = env.string(ENV_KEY.ASSETS_BASE_URL, \"/assets\")\n    defaultTitle = \"Student directory\"\n    mobileBreakpoint = 600\n    desktopBreakpoint = 1024\n}"
+        }
+      ]
+    },
+    {
+      "id": "configuration.html#read-active-values-in-a-component",
+      "guide": "Application configuration",
+      "title": "Read active values in a component",
+      "url": "configuration.html#read-active-values-in-a-component",
+      "description": "The selector reads the active configuration. A new AppConfig() creates an independent set of defaults and misses runtime changes.",
+      "symbols": [
+        "useAppContext"
+      ],
+      "keywords": [
+        "appconfig",
+        "application",
+        "configuration",
+        "read",
+        "active",
+        "values",
+        "in",
+        "component",
+        "useappcontext"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport function DirectoryLogo() {\n    const base = useAppContext(state => state.config.assetsBaseUrl) ?? \"/assets\"\n    return <img alt=\"Directory\" src={base.replace(/\\/$/, \"\") + \"/logo.svg\"} />\n}"
+        }
+      ]
+    },
+    {
+      "id": "configuration.html#add-fields-for-one-project",
+      "guide": "Application configuration",
+      "title": "Add fields for one project",
+      "url": "configuration.html#add-fields-for-one-project",
+      "description": "Use MAppConfig<T> when a function needs framework values and project values. The type combines both sets of fields. It does not load values or create an instance.\nA project class can carry extra properties. The shared context only knows its declared shape. If you need autocomplete for these fields throughout one application, you can add an optional declaration in that application’s src/app-types.d.ts.\nThis declaration only describes types. Supply the values in the registry’s config, for example by using config = directory. Keep the fields optional because the shared store starts empty. Without the declaration, pass a typed configuration directly to functions that need those extra fields.",
+      "symbols": [
+        "env",
+        "MAppConfig",
+        "env.number"
+      ],
+      "keywords": [
+        "application",
+        "configuration",
+        "add",
+        "fields",
+        "for",
+        "one",
+        "project",
+        "env",
+        "mappconfig",
+        "number"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { env, type MAppConfig } from \"mfront\"\n\ntype DirectoryConfig = MAppConfig<{ currency: string, pageSize: number }>\n\nexport const directory: DirectoryConfig = {\n    defaultTitle: \"Fees\",\n    currency: \"BDT\",\n    pageSize: env.number(\"PAGE_SIZE\", 20),\n}\n\nexport function formatFee(amount: number, config: DirectoryConfig) {\n    return new Intl.NumberFormat(\"en\", {\n        style: \"currency\",\n        currency: config.currency,\n    }).format(amount)\n}"
+        },
+        {
+          "language": "ts",
+          "code": "import \"mfront\"\n\ndeclare module \"mfront\" {\n    interface AppConfig {\n        currency?: string\n        pageSize?: number\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "configuration.html#change-the-fallback-title-at-runtime",
+      "guide": "Application configuration",
+      "title": "Change the fallback title at runtime",
+      "url": "configuration.html#change-the-fallback-title-at-runtime",
+      "description": "A registered page title still takes priority. Use setPageTitle to change a single page. Runtime updates last for the current session in memory and leave environment files unchanged.",
+      "symbols": [
+        "useAppContext"
+      ],
+      "keywords": [
+        "application",
+        "configuration",
+        "change",
+        "the",
+        "fallback",
+        "title",
+        "at",
+        "runtime",
+        "useappcontext"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport function ChangeTitle() {\n    const setConfig = useAppContext(state => state.setConfig)\n    return <button onClick={() => setConfig({ defaultTitle: \"Evening school\" })}>Use evening title</button>\n}"
+        }
+      ]
+    },
+    {
+      "id": "context.html",
+      "guide": "Application context",
+      "title": "Application context",
+      "url": "context.html",
+      "description": "useAppContext connects components to the registry’s active values. A selector subscribes to changes. The get() method reads a snapshot from regular TypeScript.",
+      "symbols": [],
+      "keywords": [
+        "useappcontext",
+        "application",
+        "context"
+      ],
+      "examples": []
+    },
+    {
+      "id": "context.html#read-just-what-a-component-displays",
+      "guide": "Application context",
+      "title": "Read just what a component displays",
+      "url": "context.html#read-just-what-a-component-displays",
+      "description": "Two selectors let unrelated state change without requiring this component to display a new value. Avoid constructing a fresh object on every selector call.",
+      "symbols": [
+        "useAppContext"
+      ],
+      "keywords": [
+        "application",
+        "context",
+        "read",
+        "just",
+        "what",
+        "component",
+        "displays",
+        "useappcontext"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport function AppHeader() {\n    const title = useAppContext(state => state.config.defaultTitle)\n    const loading = useAppContext(state => state.loadingCount > 0)\n    return <header aria-busy={loading}>{title ?? \"Directory\"}</header>\n}"
+        }
+      ]
+    },
+    {
+      "id": "context.html#access-settings-outside-react",
+      "guide": "Application context",
+      "title": "Access settings outside React",
+      "url": "context.html#access-settings-outside-react",
+      "description": "Call this function after startup. Reading a snapshot at module import time may capture the initial empty configuration.",
+      "symbols": [
+        "useAppContext",
+        "useAppContext.get"
+      ],
+      "keywords": [
+        "application",
+        "context",
+        "access",
+        "settings",
+        "outside",
+        "react",
+        "useappcontext",
+        "get"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport function assetPath(file: string) {\n    const base = useAppContext.get().config.assetsBaseUrl ?? \"/assets\"\n    return base.replace(/\\/$/, \"\") + \"/\" + encodeURIComponent(file)\n}"
+        }
+      ]
+    },
+    {
+      "id": "context.html#track-non-http-work",
+      "guide": "Application context",
+      "title": "Track non-HTTP work",
+      "url": "context.html#track-non-http-work",
+      "description": "Two concurrent operations increment the count twice. The first completion leaves it at one. The default HTTP client already counts its own requests unless you supply showLoader: false.",
+      "symbols": [
+        "useAppContext",
+        "useAppContext.get"
+      ],
+      "keywords": [
+        "application",
+        "context",
+        "track",
+        "non",
+        "http",
+        "work",
+        "useappcontext",
+        "get"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport async function withBusyIndicator<T>(work: () => Promise<T>): Promise<T> {\n    const { startLoading, stopLoading } = useAppContext.get()\n    startLoading()\n    try {\n        return await work()\n    } finally {\n        stopLoading()\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "context.html#observe-updates-from-a-service",
+      "guide": "Application context",
+      "title": "Observe updates from a service",
+      "url": "context.html#observe-updates-from-a-service",
+      "description": "Call the returned unsubscribe function when the service stops.",
+      "symbols": [
+        "useAppContext",
+        "useAppContext.subscribe"
+      ],
+      "keywords": [
+        "application",
+        "context",
+        "observe",
+        "updates",
+        "from",
+        "service",
+        "useappcontext",
+        "subscribe"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport function observeApiUrl() {\n    return useAppContext.subscribe(\n        state => state.config.apiBaseUrl,\n        (current, previous) => console.log(\"API changed\", previous, current),\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "context.html#which-setter-should-i-use",
+      "guide": "Application context",
+      "title": "Which setter should I use?",
+      "url": "context.html#which-setter-should-i-use",
+      "description": "setConfig({ defaultTitle: \"Reports\" }) updates runtime defaults. setStaticConfig(…) replaces supplied top-level static fields. setUiAction(…) merges application-store actions. A component reading useUI() receives the provider’s adapter data separately. startLoading() and stopLoading() maintain a counter that never drops below zero.\nUse createStore to give each feature its own state instead of adding unrelated fields to the application context.",
+      "symbols": [],
+      "keywords": [
+        "useui",
+        "startloading",
+        "stoploading",
+        "application",
+        "context",
+        "which",
+        "setter",
+        "should",
+        "use"
+      ],
+      "examples": []
+    },
+    {
+      "id": "environment.html",
+      "guide": "Environment values",
+      "title": "Environment values",
+      "url": "environment.html",
+      "description": "To expose a custom value, put it in the selected environment file, allow its exact name in publicEnvKeys and choose a reader. Only expose values that anyone using the site may see.",
+      "symbols": [],
+      "keywords": [
+        "publicenvkeys",
+        "environment",
+        "values"
+      ],
+      "examples": []
+    },
+    {
+      "id": "environment.html#run-a-specific-environment-from-package-json",
+      "guide": "Environment values",
+      "title": "Run a specific environment from package.json",
+      "url": "environment.html#run-a-specific-environment-from-package-json",
+      "description": "Edit the application UI package, for example application/starter/ui/package.json. Merge these entries into its existing scripts object. Keep any other scripts. The example assumes your vite.config.ts uses createViteConfig and the web platform is configured.\nRun one command at a time from the directory containing that package.json.\nCommand Environment file Result pnpm start uienv/.env.development Start development pnpm start:staging uienv/.env.staging Start against staging pnpm start:production uienv/.env.production Run the dev server with production settings pnpm build:development uienv/.env.development Build with development settings pnpm build:staging uienv/.env.staging Build with staging settings pnpm build uienv/.env.production Build for production\nweb:staging selects the web platform and the staging environment. The command determines whether Vite serves or builds. All web builds use the same configured output directory, so a later build can replace the previous output. Check the API host before submitting data with production settings.",
+      "symbols": [],
+      "keywords": [
+        "vite.config.ts",
+        "package.json",
+        "environment",
+        "values",
+        "run",
+        "specific",
+        "from",
+        "package",
+        "json"
+      ],
+      "examples": [
+        {
+          "language": "json",
+          "code": "{\n  \"scripts\": {\n    \"start\": \"vite\",\n    \"start:staging\": \"vite --mode web:staging\",\n    \"start:production\": \"vite --mode web:production\",\n    \"build\": \"pnpm typecheck && vite build\",\n    \"build:development\": \"pnpm typecheck && vite build --mode web:development\",\n    \"build:staging\": \"pnpm typecheck && vite build --mode web:staging\",\n    \"typecheck\": \"tsc -p tsconfig.json\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "environment.html#run-from-the-workspace-root",
+      "guide": "Environment values",
+      "title": "Run from the workspace root",
+      "url": "environment.html#run-from-the-workspace-root",
+      "description": "Select the application package by its name. Replace starter if your app uses another name.\nFor shorter commands, add these optional shortcuts to the workspace root package.json after adding the application scripts above.\nNow pnpm start:staging and pnpm build:staging also work at the root. Running them inside mfront-docs would target the documentation package.",
+      "symbols": [],
+      "keywords": [
+        "package.json",
+        "environment",
+        "values",
+        "run",
+        "from",
+        "the",
+        "workspace",
+        "root"
+      ],
+      "examples": [
+        {
+          "language": "sh",
+          "code": "pnpm --filter starter run start:staging\npnpm --filter starter run build:staging"
+        },
+        {
+          "language": "json",
+          "code": "{\n  \"scripts\": {\n    \"start:staging\": \"pnpm --filter starter --fail-if-no-match run start:staging\",\n    \"build:staging\": \"pnpm --filter starter --fail-if-no-match run build:staging\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "environment.html#check-which-settings-loaded",
+      "guide": "Environment values",
+      "title": "Check which settings loaded",
+      "url": "environment.html#check-which-settings-loaded",
+      "description": "Create uienv/.env.staging at the workspace root with a distinct URL. Replace the example host with your staging API.\nRun pnpm start:staging. Temporarily add this to the application entry file and check the browser console.\nFor a custom environment such as QA, use vite --mode web:qa with uienv/.env.qa. If your project defines platforms.mobile, vite --mode mobile:staging selects that platform and the same staging file. The name local is reserved.",
+      "symbols": [
+        "env",
+        "ENV_KEY",
+        "env.app",
+        "env.get",
+        "ENV_KEY.API_BASE_URL"
+      ],
+      "keywords": [
+        "platforms.mobile",
+        "environment",
+        "values",
+        "check",
+        "which",
+        "settings",
+        "loaded",
+        "env",
+        "key",
+        "app",
+        "get",
+        "api",
+        "base",
+        "url"
+      ],
+      "examples": [
+        {
+          "language": "ini",
+          "code": "API_BASE_URL=https://staging.example.org/api"
+        },
+        {
+          "language": "ts",
+          "code": "import { env, ENV_KEY } from \"mfront\"\n\nconsole.log(env.app?.platform, env.app?.environment, env.get(ENV_KEY.API_BASE_URL))\n// web staging https://staging.example.org/api"
+        }
+      ]
+    },
+    {
+      "id": "environment.html#select-the-file-and-keys",
+      "guide": "Environment values",
+      "title": "Select the file and keys",
+      "url": "environment.html#select-the-file-and-keys",
+      "description": "For the default workspace layout, put these values in uienv/.env.development. Production builds read uienv/.env.production. A web:staging mode selects.env.staging.\nIn mfront.config.ts, list extra keys. The two base URLs are already allowed. A key constant helps avoid spelling mistakes, but it cannot expose a variable by itself.\nRestart the development server when configuration changes. Rebuild a deployed bundle after changing environment values. A VITE_ prefix alone does not add a value to env.",
+      "symbols": [
+        "defineConfig"
+      ],
+      "keywords": [
+        "mfront.config.ts",
+        "environment",
+        "values",
+        "select",
+        "the",
+        "file",
+        "and",
+        "keys",
+        "defineconfig"
+      ],
+      "examples": [
+        {
+          "language": "ini",
+          "code": "API_BASE_URL=/api\nASSETS_BASE_URL=/assets\nAPP_NAME=Directory\nPAGE_SIZE=25\nENABLE_EXPORT=false\nBANNER=\nCOLUMNS='[\"name\",\"grade\"]'"
+        },
+        {
+          "language": "ts",
+          "code": "import { defineConfig } from \"mfront-config\"\n\nexport default defineConfig({\n    name: \"directory\",\n    platforms: { web: { port: 1204, buildDir: \"dist\" } },\n    publicEnvKeys: [\"APP_NAME\", \"PAGE_SIZE\", \"ENABLE_EXPORT\", \"BANNER\", \"COLUMNS\"],\n})"
+        }
+      ]
+    },
+    {
+      "id": "environment.html#read-strings-and-check-presence",
+      "guide": "Environment values",
+      "title": "Read strings and check presence",
+      "url": "environment.html#read-strings-and-check-presence",
+      "description": "required rejects missing, empty and whitespace-only values. The typed readers apply the fallback when a key is missing. An empty string survives string. A blank or invalid number throws. Boolean values accept true, false, 1 and 0, ignoring capitalization and surrounding spaces.",
+      "symbols": [
+        "env",
+        "ENV_KEY",
+        "env.get",
+        "env.has",
+        "env.required",
+        "env.string",
+        "env.number",
+        "env.boolean"
+      ],
+      "keywords": [
+        "environment",
+        "values",
+        "read",
+        "strings",
+        "and",
+        "check",
+        "presence",
+        "env",
+        "key",
+        "get",
+        "has",
+        "required",
+        "string",
+        "number",
+        "boolean"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { env, ENV_KEY } from \"mfront\"\n\nconst keys = { ...ENV_KEY, name: \"APP_NAME\", pageSize: \"PAGE_SIZE\" }\n\nenv.get(keys.name)                     // \"Directory\"\nenv.get(\"UNLISTED\")                    // undefined\nenv.has(\"BANNER\")                      // true\nenv.required(keys.name)                // \"Directory\"\nenv.string(\"BANNER\", \"Welcome\")         // \"\"\nenv.string(\"MISSING\", \"Welcome\")        // \"Welcome\"\nenv.number(keys.pageSize, 10)          // 25\nenv.boolean(\"ENABLE_EXPORT\", true)     // false"
+        }
+      ]
+    },
+    {
+      "id": "environment.html#validate-json-before-using-it",
+      "guide": "Environment values",
+      "title": "Validate JSON before using it",
+      "url": "environment.html#validate-json-before-using-it",
+      "description": "The sample returns two column names. Missing input uses the fallback. Invalid JSON or a value such as [1,2] throws, which helps you identify a bad deployment setting early.",
+      "symbols": [
+        "env",
+        "env.json"
+      ],
+      "keywords": [
+        "environment",
+        "values",
+        "validate",
+        "json",
+        "before",
+        "using",
+        "it",
+        "env"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { env } from \"mfront\"\n\nfunction isColumnList(value: unknown): value is string[] {\n    return Array.isArray(value) && value.every(item => typeof item === \"string\")\n}\n\nconst columns = env.json(\"COLUMNS\", isColumnList, [\"name\"])"
+        }
+      ]
+    },
+    {
+      "id": "environment.html#inspect-the-build-target",
+      "guide": "Environment values",
+      "title": "Inspect the build target",
+      "url": "environment.html#inspect-the-build-target",
+      "description": "env.app can be undefined outside the configured build. The port is the configured platform value. Check the terminal for the actual listening port when the environment or a port conflict changes it.",
+      "symbols": [
+        "env",
+        "Platform",
+        "env.app",
+        "Platform.web"
+      ],
+      "keywords": [
+        "env.app",
+        "environment",
+        "values",
+        "inspect",
+        "the",
+        "build",
+        "target",
+        "env",
+        "platform",
+        "app",
+        "web"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { env, Platform } from \"mfront\"\n\nconst platform = env.app?.platform ?? Platform.web\nconst environment = env.app?.environment\nconst port = env.app?.port\nconst output = env.app?.buildDir"
+        }
+      ]
+    },
+    {
+      "id": "files.html",
+      "guide": "Upload, download and cancel",
+      "title": "Upload, download and cancel",
+      "url": "files.html",
+      "description": "The default HTTP client handles one request per call. A single multipart request can include multiple selected files. The examples require matching server endpoints.",
+      "symbols": [],
+      "keywords": [
+        "upload",
+        "download",
+        "and",
+        "cancel"
+      ],
+      "examples": []
+    },
+    {
+      "id": "files.html#upload-a-file-and-show-progress",
+      "guide": "Upload, download and cancel",
+      "title": "Upload a file and show progress",
+      "url": "files.html#upload-a-file-and-show-progress",
+      "description": "Send data and allow the browser to set the multipart boundary. The progress total can be unknown. A value of 100 percent reports bytes sent, while the final HTTP response tells you whether the server accepted them.",
+      "symbols": [
+        "useHTTPClient",
+        "useState",
+        "HTTPClient.post"
+      ],
+      "keywords": [
+        "upload",
+        "download",
+        "and",
+        "cancel",
+        "file",
+        "show",
+        "progress",
+        "usehttpclient",
+        "usestate",
+        "httpclient",
+        "post"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useHTTPClient, useState } from \"mfront\"\n\nexport function UploadPhoto() {\n    const http = useHTTPClient()\n    const [status, setStatus] = useState(\"Select a photo\")\n\n    async function upload(file: File) {\n        const response = await http.post(\"/students/42/photo\", {\n            data: { photo: file, caption: \"Profile\" },\n            onUploadProgress: progress => {\n                setStatus(progress.percent === undefined\n                    ? progress.loaded + \" bytes sent\"\n                    : progress.percent + \"% sent\")\n            },\n        })\n        setStatus(response.isSuccess ? \"Saved\" : response.message ?? \"Upload failed\")\n    }\n\n    return (\n        <>\n            <input type=\"file\" accept=\"image/*\" onChange={event => {\n                const file = event.target.files?.[0]\n                if (file) {\n                    void upload(file)\n                }\n            }} />\n            <p role=\"status\">{status}</p>\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "files.html#send-multiple-files-and-structured-fields",
+      "guide": "Upload, download and cancel",
+      "title": "Send multiple files and structured fields",
+      "url": "files.html#send-multiple-files-and-structured-fields",
+      "description": "A nonempty array of files repeats the field name. Nested objects become JSON strings. For an API with specific field names, construct a native FormData and pass it directly as data.",
+      "symbols": [
+        "HTTPClient",
+        "HTTPClient.post"
+      ],
+      "keywords": [
+        "formdata",
+        "upload",
+        "download",
+        "and",
+        "cancel",
+        "send",
+        "multiple",
+        "files",
+        "structured",
+        "fields",
+        "httpclient",
+        "post"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import type { HTTPClient } from \"mfront\"\n\nexport function uploadDocuments(http: HTTPClient, files: FileList) {\n    return http.post(\"/documents\", {\n        params: { folder: \"intake\" },\n        data: {\n            files: Array.from(files),\n            metadata: { studentId: 42, category: \"application\" },\n        },\n    })\n}"
+        }
+      ]
+    },
+    {
+      "id": "files.html#download-a-report",
+      "guide": "Upload, download and cancel",
+      "title": "Download a report",
+      "url": "files.html#download-a-report",
+      "description": "Automatic saving requires a successful attachment response. The server filename takes precedence over the fallback. For a cross-origin request the browser must be allowed to read the disposition header. A JSON response without attachment is returned as data. For a blob you want to display yourself, request responseType: HTTPResponseType.blob without download.",
+      "symbols": [
+        "useHTTPClient",
+        "useState",
+        "HTTPClient.get"
+      ],
+      "keywords": [
+        "upload",
+        "download",
+        "and",
+        "cancel",
+        "report",
+        "usehttpclient",
+        "usestate",
+        "httpclient",
+        "get",
+        "fetch",
+        "retrieve",
+        "callback"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useHTTPClient, useState } from \"mfront\"\n\nexport function ReportButton() {\n    const http = useHTTPClient()\n    const [status, setStatus] = useState(\"\")\n\n    function download() {\n        void http.get(\"/reports/attendance\", {\n            params: { month: \"2026-01\" },\n            download: \"attendance.pdf\",\n            onDownloadProgress: progress => setStatus(progress.loaded + \" bytes\"),\n            onDownload: name => setStatus(\"Download started for \" + name),\n            onSuccess: () => setStatus(\"Server returned a response without an attachment\"),\n            onError: error => setStatus(error.message),\n        })\n    }\n\n    return <button onClick={download}>Download report {status}</button>\n}"
+        }
+      ]
+    },
+    {
+      "id": "files.html#cancel-a-request-when-a-page-closes",
+      "guide": "Upload, download and cancel",
+      "title": "Cancel a request when a page closes",
+      "url": "files.html#cancel-a-request-when-a-page-closes",
+      "description": "Changing the ID cleans up the previous effect. Create a new controller for the new request because an aborted signal stays aborted.",
+      "symbols": [
+        "useEffect",
+        "useHTTPClient",
+        "useState",
+        "HTTPClient.get"
+      ],
+      "keywords": [
+        "upload",
+        "download",
+        "and",
+        "cancel",
+        "request",
+        "when",
+        "page",
+        "closes",
+        "useeffect",
+        "usehttpclient",
+        "usestate",
+        "httpclient",
+        "get",
+        "fetch",
+        "retrieve",
+        "callback"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useEffect, useHTTPClient, useState } from \"mfront\"\n\nexport function Summary({ id }: { id: number }) {\n    const http = useHTTPClient()\n    const [message, setMessage] = useState(\"\")\n\n    useEffect(() => {\n        const controller = new AbortController()\n        setMessage(\"Loading…\")\n        void http.get<{ name: string }>(\"/students/\" + id, {\n            signal: controller.signal,\n            onSuccess: body => setMessage(body?.name ?? \"Missing name\"),\n            onError: error => setMessage(error.message),\n        })\n        return () => controller.abort()\n    }, [http, id])\n\n    return <p>{message}</p>\n}"
+        }
+      ]
+    },
+    {
+      "id": "hooks.html",
+      "guide": "Which hook should I use?",
+      "title": "Which hook should I use?",
+      "url": "hooks.html",
+      "description": "Call hooks at the top level of a React component or another hook. Get the client or route before defining an event handler. The handler can use the returned object when a button is clicked.\nHook Use it for Where it works useRoute URL, parameters, history, page title, matched metadata Pages, layouts and their descendants useHTTPClient Requests using the registered client Inside the adapter provider, including central UI useAppContext Selecting app settings, actions or the loading counter React components using the application store useUI Access to registered components and actions Inside the adapter provider, imported from mfront-ui useI18n Re-rendering translated labels Components that display translations useBrowserStorage Stable local or session storage operations Browser components createStore Creating a feature-specific state hook Create once outside render, call the resulting hook in components",
+      "symbols": [],
+      "keywords": [
+        "which",
+        "hook",
+        "should",
+        "use"
+      ],
+      "examples": []
+    },
+    {
+      "id": "hooks.html#combine-hooks-in-a-page",
+      "guide": "Which hook should I use?",
+      "title": "Combine hooks in a page",
+      "url": "hooks.html#combine-hooks-in-a-page",
+      "description": "The ID being typed is local state. The loading counter is shared state. The selected student is part of the URL and survives a reload.",
+      "symbols": [
+        "useAppContext",
+        "useRoute",
+        "useState",
+        "RouteInfo.navigate"
+      ],
+      "keywords": [
+        "which",
+        "hook",
+        "should",
+        "use",
+        "combine",
+        "hooks",
+        "in",
+        "page",
+        "useappcontext",
+        "useroute",
+        "usestate",
+        "routeinfo",
+        "navigate"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useAppContext, useRoute, useState } from \"mfront\"\n\nexport function StudentLookup() {\n    const route = useRoute()\n    const [id, setId] = useState(\"\")\n    const busy = useAppContext(state => state.loadingCount > 0)\n\n    return (\n        <form onSubmit={event => {\n            event.preventDefault()\n            if (id.trim()) {\n                route.navigate(\"/students/\" + encodeURIComponent(id.trim()))\n            }\n        }}>\n            <input aria-label=\"Student ID\" value={id} onChange={event => setId(event.target.value)} />\n            <button disabled={busy || !id.trim()}>Find student</button>\n        </form>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "hooks.html#write-a-reusable-hook",
+      "guide": "Which hook should I use?",
+      "title": "Write a reusable hook",
+      "url": "hooks.html#write-a-reusable-hook",
+      "description": "Call useStudentFilter() in a list page. The list and its toolbar can both read the same URL without copying the filter into another store.",
+      "symbols": [
+        "useRoute",
+        "RouteInfo.queryParams",
+        "RouteInfo.setQueryParams"
+      ],
+      "keywords": [
+        "usestudentfilter",
+        "which",
+        "hook",
+        "should",
+        "use",
+        "write",
+        "reusable",
+        "useroute",
+        "routeinfo",
+        "queryparams",
+        "setqueryparams"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { useRoute } from \"mfront\"\n\nexport function useStudentFilter() {\n    const route = useRoute()\n    return {\n        search: route.queryParams.search ?? \"\",\n        update: (search: string) => route.setQueryParams({ search: search || null, page: null }),\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "hooks.html#outside-a-component",
+      "guide": "Which hook should I use?",
+      "title": "Outside a component",
+      "url": "hooks.html#outside-a-component",
+      "description": "Use useAppContext.get() for a current snapshot, browserStorage() for storage and _t() for an immediate translation. Pass a client into a plain service if it needs HTTP. Calling a React hook from a class constructor, module registration method or click handler breaks the hook lifecycle.",
+      "symbols": [],
+      "keywords": [
+        "useappcontext.get",
+        "browserstorage",
+        "which",
+        "hook",
+        "should",
+        "use",
+        "outside",
+        "component"
+      ],
+      "examples": []
+    },
+    {
+      "id": "http.html",
+      "guide": "HTTP requests with useHTTPClient",
+      "title": "HTTP requests with useHTTPClient",
+      "url": "http.html",
+      "description": "Get the registered client once in your component. The examples assume a server where GET /students returns an array of records with numeric IDs and names. Adapt those types to the response your API actually sends.",
+      "symbols": [],
+      "keywords": [
+        "http",
+        "requests",
+        "with",
+        "usehttpclient"
+      ],
+      "examples": []
+    },
+    {
+      "id": "http.html#get-with-query-parameters",
+      "guide": "HTTP requests with useHTTPClient",
+      "title": "GET with query parameters",
+      "url": "http.html#get-with-query-parameters",
+      "description": "With apiBaseUrl set to /api, the expected request is GET /api/students?page=1&limit=20. If the server returns an object such as { items: […] }, type the body accordingly and read response.body?.items. A generic argument describes the expected data. It cannot validate the server’s JSON.",
+      "symbols": [
+        "useHTTPClient",
+        "useState",
+        "HTTPClient.get"
+      ],
+      "keywords": [
+        "apibaseurl",
+        "http",
+        "requests",
+        "with",
+        "usehttpclient",
+        "get",
+        "query",
+        "parameters",
+        "usestate",
+        "httpclient",
+        "fetch",
+        "retrieve"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useHTTPClient, useState } from \"mfront\"\n\ninterface Student {\n    id: number\n    name: string\n}\n\nexport function StudentList() {\n    const http = useHTTPClient()\n    const [rows, setRows] = useState<Student[]>([])\n    const [error, setError] = useState(\"\")\n\n    async function loadStudents() {\n        setError(\"\")\n        const response = await http.get<Student[]>(\"/students\", {\n            params: { page: 1, limit: 20 },\n        })\n        if (!response.isSuccess) {\n            setError(response.message ?? \"Could not load students\")\n            return\n        }\n        setRows(response.body ?? [])\n    }\n\n    return (\n        <>\n            <button onClick={loadStudents}>Load students</button>\n            {error && <p role=\"alert\">{error}</p>}\n            <ul>{rows.map(row => <li key={row.id}>{row.name}</li>)}</ul>\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "http.html#get-without-async-or-then",
+      "guide": "HTTP requests with useHTTPClient",
+      "title": "GET without async or then",
+      "url": "http.html#get-without-async-or-then",
+      "description": "Callbacks run later. Read the result inside onSuccess. The function returns immediately. Use onFinally to restore controls even after cancellation. Handle exceptions from your own callbacks because they can reject the returned promise.",
+      "symbols": [
+        "useHTTPClient",
+        "useState",
+        "HTTPClient.get"
+      ],
+      "keywords": [
+        "onsuccess",
+        "onfinally",
+        "http",
+        "requests",
+        "with",
+        "usehttpclient",
+        "get",
+        "without",
+        "async",
+        "or",
+        "then",
+        "usestate",
+        "httpclient",
+        "fetch",
+        "retrieve",
+        "callback"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useHTTPClient, useState } from \"mfront\"\n\nexport function StudentCount() {\n    const http = useHTTPClient()\n    const [message, setMessage] = useState(\"Ready\")\n\n    function refresh() {\n        void http.get<unknown[]>(\"/students\", {\n            params: { active: true },\n            showLoader: false,\n            onStart: () => { setMessage(\"Checking…\") },\n            onSuccess: rows => setMessage(String(rows?.length ?? 0) + \" students\"),\n            onError: error => setMessage(error.message),\n            onCancel: () => setMessage(\"Cancelled\"),\n        })\n    }\n\n    return <button onClick={refresh}>{message}</button>\n}"
+        }
+      ]
+    },
+    {
+      "id": "http.html#post-a-json-body-with-a-query",
+      "guide": "HTTP requests with useHTTPClient",
+      "title": "POST a JSON body with a query",
+      "url": "http.html#post-a-json-body-with-a-query",
+      "description": "Call addStudent(http, name) from your form handler. Supply http from the component’s useHTTPClient(). This keeps a service usable outside React.",
+      "symbols": [
+        "HTTPClient",
+        "HTTPClient.post"
+      ],
+      "keywords": [
+        "usehttpclient",
+        "http",
+        "requests",
+        "with",
+        "post",
+        "json",
+        "body",
+        "query",
+        "httpclient"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import type { HTTPClient } from \"mfront\"\n\nexport async function addStudent(http: HTTPClient, name: string) {\n    const response = await http.post<{ id: number }>(\"/students\", {\n        params: { notify: true },\n        json: { name: name },\n        timeout: 10000,\n    })\n    if (!response.isSuccess || !response.body) {\n        throw new Error(response.message ?? \"No student ID returned\")\n    }\n    return response.body.id\n}"
+        }
+      ]
+    },
+    {
+      "id": "http.html#put-patch-and-delete",
+      "guide": "HTTP requests with useHTTPClient",
+      "title": "PUT, PATCH and DELETE",
+      "url": "http.html#put-patch-and-delete",
+      "description": "Choose one operation for the current action. A successful DELETE may return 204 with no body. Check isSuccess before reading body.",
+      "symbols": [
+        "HTTPMethod",
+        "HTTPClient",
+        "HTTPClient.put",
+        "HTTPClient.request",
+        "HTTPMethod.patch",
+        "HTTPClient.delete"
+      ],
+      "keywords": [
+        "issuccess",
+        "http",
+        "requests",
+        "with",
+        "usehttpclient",
+        "put",
+        "patch",
+        "and",
+        "delete",
+        "httpmethod",
+        "httpclient",
+        "request"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { HTTPMethod, type HTTPClient } from \"mfront\"\n\nexport class StudentService {\n    constructor(private readonly http: HTTPClient) {}\n\n    replace(id: number, name: string) {\n        return this.http.put(\"/students/\" + id, { json: { name: name } })\n    }\n\n    archive(id: number) {\n        return this.http.request(\"/students/\" + id, {\n            method: HTTPMethod.patch,\n            json: { archived: true },\n        })\n    }\n\n    remove(id: number) {\n        return this.http.delete(\"/students/\" + id, { params: { permanent: false } })\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "http.html#choose-the-request-shape",
+      "guide": "HTTP requests with useHTTPClient",
+      "title": "Choose the request shape",
+      "url": "http.html#choose-the-request-shape",
+      "description": "Option Behavior of the default client params Query parameters for any method. Arrays produce repeated keys. json Serialize the supplied value as JSON. data Use multipart form data for fields and files. text Send a string as a text body. method For request, defaults to POST with a body and GET without one. headers Additional per-request string headers. baseURL Override the application’s API base for one request. isAbsoluteUrl Skip the application base for an absolute URL. timeout Time limit in milliseconds. showLoader Set to false to skip the shared counter for background work. signal Supply an AbortController signal. See cancellation and files.\nChoose only one body option. GET and HEAD reject bodies. Keep the request query in params even when sending JSON.",
+      "symbols": [],
+      "keywords": [
+        "baseurl",
+        "isabsoluteurl",
+        "showloader",
+        "http",
+        "requests",
+        "with",
+        "usehttpclient",
+        "choose",
+        "the",
+        "request",
+        "shape"
+      ],
+      "examples": []
+    },
+    {
+      "id": "http.html#understand-the-result",
+      "guide": "HTTP requests with useHTTPClient",
+      "title": "Understand the result",
+      "url": "http.html#understand-the-result",
+      "description": "The default client returns isSuccess, statusCode and headers. Check isCancelled before displaying a failure. A request that never received a response can return status zero. The optional error contains a message and status code. A server can report a business error in a successful HTTP response, so inspect the documented response body as well.\nThe normal callback order is onStart, one of onSuccess, onDownload, onError or onCancel, then onFinally. A request cancelled before it starts skips onStart. Keep side effects in one place if you combine callbacks and await.",
+      "symbols": [],
+      "keywords": [
+        "issuccess",
+        "statuscode",
+        "iscancelled",
+        "onstart",
+        "onsuccess",
+        "ondownload",
+        "onerror",
+        "oncancel",
+        "onfinally",
+        "http",
+        "requests",
+        "with",
+        "usehttpclient",
+        "understand",
+        "the",
+        "result"
+      ],
+      "examples": []
+    },
+    {
+      "id": "index.html",
+      "guide": "Build an application with MFront",
+      "title": "Build an application with MFront",
+      "url": "index.html",
+      "description": "Start with a working page or open the starter walkthrough to try navigation, HTTP and language switching without a backend. The examples use TypeScript and native HTML controls.",
+      "symbols": [],
+      "keywords": [
+        "build",
+        "an",
+        "application",
+        "with",
+        "mfront"
+      ],
+      "examples": []
+    },
+    {
+      "id": "index.html#find-an-example",
+      "guide": "Build an application with MFront",
+      "title": "Find an example",
+      "url": "index.html#find-an-example",
+      "description": "I want to… Read Make a GET request with a page number HTTP requests, promises and callbacks Send a file or download a report Upload progress and downloads Choose a hook for a component Hook reference Read an API URL or a typed flag Application settings and environment readers Keep navigation links in one place Static configuration Connect services at startup Registry and boot and adapter methods Put a page inside a layout Routes, layouts and PageSlot Register a whole feature Feature modules Change the tab title or query string useRoute Share state or save a preference Context, stores and browser storage Translate a label Languages and translations Supply my own components UI adapters",
+      "symbols": [],
+      "keywords": [
+        "build",
+        "an",
+        "application",
+        "with",
+        "mfront",
+        "find",
+        "example"
+      ],
+      "examples": []
+    },
+    {
+      "id": "index.html#how-to-use-the-examples",
+      "guide": "Build an application with MFront",
+      "title": "How to use the examples",
+      "url": "index.html#how-to-use-the-examples",
+      "description": "The first application is a complete entry file. Later guides show independent variations. Replace the corresponding class or method when trying a variation. Keep only one boot call per application. Example API paths such as /students describe an expected server contract. The framework does not create those endpoints.\nUse the search box with a symbol such as setStaticConfig, useRoute or onUploadProgress. The recipes combine several APIs into small working components.",
+      "symbols": [],
+      "keywords": [
+        "setstaticconfig",
+        "useroute",
+        "onuploadprogress",
+        "build",
+        "an",
+        "application",
+        "with",
+        "mfront",
+        "how",
+        "to",
+        "use",
+        "the",
+        "examples"
+      ],
+      "examples": []
+    },
+    {
+      "id": "libraries.html",
+      "guide": "Public imports",
+      "title": "Public imports",
+      "url": "libraries.html",
+      "description": "Choose the package by the code you are writing.\nImport path Use mfront Boot, configuration, registry, module, routes, hooks, HTTP contracts, storage, state, translations and shared utilities mfront-ui Public components, field, dialog and table engines, toast and useUI mfront-ui-tailwind Register TailwindUIImplementation in the application adapter mfront-ui-tailwind/style Import the theme mappings from your CSS entry point mfront-config Build settings and defineConfig mfront-config/vite Vite configuration factory mfront-config/tsconfig.browser.json Shared browser TypeScript preset\nThe examples use public imports even when another package implements the behavior. A component library is optional for the native HTML examples.",
+      "symbols": [],
+      "keywords": [
+        "useui",
+        "tailwinduiimplementation",
+        "defineconfig",
+        "public",
+        "imports"
+      ],
+      "examples": []
+    },
+    {
+      "id": "libraries.html#choose-a-ui-type",
+      "guide": "Public imports",
+      "title": "Choose a UI type",
+      "url": "libraries.html#choose-a-ui-type",
+      "description": "Use UINode for content such as text or a child tree, UIElement for an already created element, UIElementType for a tag or component and UIComponent<P> when you supply the props later. UIComponentProps derives existing props for wrappers.",
+      "symbols": [
+        "UINode",
+        "UIElement",
+        "UIElementType",
+        "UIComponent",
+        "UIComponentProps"
+      ],
+      "keywords": [
+        "uielementtype",
+        "uicomponentprops",
+        "public",
+        "imports",
+        "choose",
+        "ui",
+        "type",
+        "uinode",
+        "uielement",
+        "uicomponent"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import type { UINode, UIElement, UIElementType, UIComponent, UIComponentProps } from \"mfront\"\n\ninterface HeaderProps {\n    title: UINode\n    icon?: UIElement\n    as?: UIElementType\n    action?: UIComponent<{ id: number }>\n}\n\nexport function SaveButton(props: UIComponentProps<\"button\">) {\n    return <button type=\"button\" {...props} />\n}"
+        }
+      ]
+    },
+    {
+      "id": "libraries.html#format-labels-and-validate-text",
+      "guide": "Public imports",
+      "title": "Format labels and validate text",
+      "url": "libraries.html#format-labels-and-validate-text",
+      "description": "The first argument of setPropsDefault takes precedence in a shallow merge. An explicit undefined value can overwrite a default. Use the nullish coalescing operator when you need different behavior.",
+      "symbols": [
+        "StringUtil",
+        "StringUtil.camelToKebab",
+        "StringUtil.camelToSnake",
+        "StringUtil.kebabToCamel",
+        "StringUtil.snakeToCamel",
+        "StringUtil.toHumanReadable",
+        "StringUtil.capitalize",
+        "StringUtil.isBlank",
+        "StringUtil.truncate",
+        "StringUtil.setPropsDefault"
+      ],
+      "keywords": [
+        "setpropsdefault",
+        "public",
+        "imports",
+        "format",
+        "labels",
+        "and",
+        "validate",
+        "text",
+        "stringutil",
+        "cameltokebab",
+        "cameltosnake",
+        "kebabtocamel",
+        "snaketocamel",
+        "tohumanreadable",
+        "capitalize",
+        "isblank",
+        "truncate"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { StringUtil } from \"mfront\"\n\nStringUtil.camelToKebab(\"studentName\")       // \"student-name\"\nStringUtil.camelToSnake(\"studentName\")       // \"student_name\"\nStringUtil.kebabToCamel(\"student-name\")      // \"studentName\"\nStringUtil.snakeToCamel(\"student_name\")      // \"studentName\"\nStringUtil.toHumanReadable(\"student_id\")     // \"Student Id\"\nStringUtil.capitalize(\"student\")             // \"Student\"\nStringUtil.isBlank(\"  \")                     // true\nStringUtil.truncate(\"Directory\", 5)          // \"Dire…\"\nStringUtil.setPropsDefault({ size: 10 }, { size: 20 })"
+        }
+      ]
+    },
+    {
+      "id": "libraries.html#add-details-to-an-application-error",
+      "guide": "Public imports",
+      "title": "Add details to an application error",
+      "url": "libraries.html#add-details-to-an-application-error",
+      "description": "Catch the exception at the boundary that knows how to recover. Ordinary failed HTTP responses expose their own status and error fields.",
+      "symbols": [
+        "MFrontException"
+      ],
+      "keywords": [
+        "public",
+        "imports",
+        "add",
+        "details",
+        "to",
+        "an",
+        "application",
+        "error",
+        "mfrontexception"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { MFrontException } from \"mfront\"\n\nexport function requireId(id?: string) {\n    if (!id) {\n        throw new MFrontException<{ field: string }>(\"Missing student ID\")\n            .setErrorDetails({ field: \"id\" })\n    }\n    return id\n}"
+        }
+      ]
+    },
+    {
+      "id": "localization.html",
+      "guide": "Switch languages and translate labels",
+      "title": "Switch languages and translate labels",
+      "url": "localization.html",
+      "description": "Register resources before rendering the page. Call useI18n() in the component that displays translated text, then use _t() for each label.",
+      "symbols": [],
+      "keywords": [
+        "usei18n",
+        "switch",
+        "languages",
+        "and",
+        "translate",
+        "labels"
+      ],
+      "examples": []
+    },
+    {
+      "id": "localization.html#register-english-and-bangla",
+      "guide": "Switch languages and translate labels",
+      "title": "Register English and Bangla",
+      "url": "localization.html#register-english-and-bangla",
+      "description": "Call this function in MModule.registerTranslation() or before boot in a small application. Use distinct keys for different features. A later registration can replace an existing translation.",
+      "symbols": [
+        "loadTranslation"
+      ],
+      "keywords": [
+        "mmodule.registertranslation",
+        "switch",
+        "languages",
+        "and",
+        "translate",
+        "labels",
+        "register",
+        "english",
+        "bangla",
+        "loadtranslation"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { loadTranslation } from \"mfront\"\n\nexport function registerDirectoryText() {\n    loadTranslation(\"en\", {\n        directorySave: \"Save\",\n        directoryHello: \"Hello {{name}}\",\n    })\n    loadTranslation(\"bn\", {\n        directorySave: \"সংরক্ষণ\",\n        directoryHello: \"স্বাগতম {{name}}\",\n    })\n}"
+        }
+      ]
+    },
+    {
+      "id": "localization.html#add-a-language-switcher",
+      "guide": "Switch languages and translate labels",
+      "title": "Add a language switcher",
+      "url": "localization.html#add-a-language-switcher",
+      "description": "useI18n() subscribes the component to language and translation changes. Translate inside render so the label updates. Evaluating _t() once in a module-level constant captures the old text.",
+      "symbols": [
+        "_t",
+        "activeLanguage",
+        "changeLanguage",
+        "useI18n"
+      ],
+      "keywords": [
+        "usei18n",
+        "switch",
+        "languages",
+        "and",
+        "translate",
+        "labels",
+        "add",
+        "language",
+        "switcher",
+        "activelanguage",
+        "changelanguage"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { _t, activeLanguage, changeLanguage, useI18n } from \"mfront\"\n\nexport function LanguageMenu() {\n    useI18n()\n    return (\n        <section>\n            <p>{_t(\"directoryHello\", { name: \"Maya\" })}</p>\n            <p>{activeLanguage()}</p>\n            <button onClick={() => changeLanguage(\"en\")}>English</button>\n            <button onClick={() => changeLanguage(\"bn\")}>বাংলা</button>\n            <button>{_t(\"directorySave\")}</button>\n        </section>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "localization.html#choose-the-language-on-entry",
+      "guide": "Switch languages and translate labels",
+      "title": "Choose the language on entry",
+      "url": "localization.html#choose-the-language-on-entry",
+      "description": "Open the page with?lng=bn to request Bangla. Browser detection checks the query string, local storage, browser preferences and HTML language in order. English is the fallback. A retained query value can override a later selection on reload. Remove it with route.setQueryParams({ lng: null }) if it should only apply once.\nThe language change applies to the application and updates the document language and direction. If a key is displayed literally, check the spelling, active language and module registration.",
+      "symbols": [
+        "changeLanguage",
+        "_t"
+      ],
+      "keywords": [
+        "switch",
+        "languages",
+        "and",
+        "translate",
+        "labels",
+        "choose",
+        "the",
+        "language",
+        "on",
+        "entry",
+        "changelanguage"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { changeLanguage, _t } from \"mfront\"\n\nexport async function greetingInBangla() {\n    await changeLanguage(\"bn\")\n    return _t(\"directoryHello\", { name: \"Maya\" })\n}"
+        }
+      ]
+    },
+    {
+      "id": "modules.html",
+      "guide": "Feature modules",
+      "title": "Feature modules",
+      "url": "modules.html",
+      "description": "Group related pages and translations in a class that extends MModule. Register the class once from the application. MFront creates the instance, calls registerTranslation() first and then calls registerRoute(route, platform).",
+      "symbols": [],
+      "keywords": [
+        "registertranslation",
+        "feature",
+        "modules"
+      ],
+      "examples": []
+    },
+    {
+      "id": "modules.html#create-a-lazy-page",
+      "guide": "Feature modules",
+      "title": "Create a lazy page",
+      "url": "modules.html#create-a-lazy-page",
+      "description": "Save src/features/students/student-page.tsx. The default export supplies the component that loadPage expects.",
+      "symbols": [
+        "_t",
+        "useI18n"
+      ],
+      "keywords": [
+        "loadpage",
+        "feature",
+        "modules",
+        "create",
+        "lazy",
+        "page",
+        "usei18n"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { _t, useI18n } from \"mfront\"\n\nexport default function StudentPage() {\n    useI18n()\n    return <h1>{_t(\"directoryStudents\")}</h1>\n}"
+        }
+      ]
+    },
+    {
+      "id": "modules.html#register-translations-and-pages",
+      "guide": "Feature modules",
+      "title": "Register translations and pages",
+      "url": "modules.html#register-translations-and-pages",
+      "description": "Save src/features/students/student-module.tsx alongside the page. The web target also gets a printable view.\nDeclare the lazy component once outside render. Your bundler sees the import path and can split that page into its own chunk. The adapter supplies the loading fallback.",
+      "symbols": [
+        "MModule",
+        "Platform",
+        "loadPage",
+        "loadTranslation",
+        "MRoute",
+        "UIPlatform",
+        "Platform.web"
+      ],
+      "keywords": [
+        "feature",
+        "modules",
+        "register",
+        "translations",
+        "and",
+        "pages",
+        "mmodule",
+        "platform",
+        "loadpage",
+        "loadtranslation",
+        "mroute",
+        "uiplatform",
+        "web"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MModule, Platform, loadPage, loadTranslation, type MRoute, type UIPlatform } from \"mfront\"\n\nconst StudentPage = loadPage(() => import(\"./student-page\"))\n\nexport class StudentModule extends MModule {\n    override registerTranslation(): void {\n        loadTranslation(\"en\", { directoryStudents: \"Students\" })\n        loadTranslation(\"bn\", { directoryStudents: \"শিক্ষার্থী\" })\n    }\n\n    override registerRoute(route: MRoute, platform: UIPlatform): void {\n        route.addPublicRoute({ url: \"/students\", component: StudentPage, title: \"Students\" })\n\n        if (platform === Platform.web) {\n            route.addDefaultRoute({\n                url: \"/students/print\",\n                component: () => <h1>Print roster</h1>,\n            })\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "modules.html#connect-the-module-to-the-application",
+      "guide": "Feature modules",
+      "title": "Connect the module to the application",
+      "url": "modules.html#connect-the-module-to-the-application",
+      "description": "In src/config/app-route.ts, replace any earlier direct registration of /students with the module registration. Keep unrelated routes such as the home page.\nPass the class directly. Its constructor must be callable without arguments. Registration takes place before the page tree mounts, so hooks belong in the pages. Use route.isMobile() or route.isWeb() if a helper only has the route object.",
+      "symbols": [
+        "MRoute",
+        "UIPlatform"
+      ],
+      "keywords": [
+        "route.ismobile",
+        "route.isweb",
+        "feature",
+        "modules",
+        "connect",
+        "the",
+        "module",
+        "to",
+        "application",
+        "mroute",
+        "uiplatform"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { MRoute, type UIPlatform } from \"mfront\"\nimport { StudentModule } from \"../features/students/student-module\"\n\nexport default class AppRoute extends MRoute {\n    override registerRoute(route: MRoute, platform: UIPlatform): void {\n        route.registerModule(StudentModule)\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "modules.html#module-without-translations",
+      "guide": "Feature modules",
+      "title": "Module without translations",
+      "url": "modules.html#module-without-translations",
+      "description": "Both abstract methods are required. A method can omit an unused platform parameter. Calling registerModule twice can run translations twice and cause a duplicate URL error. Keep persistent feature state in a store.",
+      "symbols": [
+        "MModule",
+        "MRoute"
+      ],
+      "keywords": [
+        "registermodule",
+        "feature",
+        "modules",
+        "module",
+        "without",
+        "translations",
+        "mmodule",
+        "mroute"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { MModule, type MRoute } from \"mfront\"\n\nexport class StatusModule extends MModule {\n    override registerTranslation(): void {}\n\n    override registerRoute(route: MRoute): void {\n        route.addPublicRoute({ url: \"/status\", component: () => \"Ready\" })\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "modules.html#check-both-platforms",
+      "guide": "Feature modules",
+      "title": "Check both platforms",
+      "url": "modules.html#check-both-platforms",
+      "description": "On web, open /students and /students/print. On mobile, the print route is absent. To try the platform decision locally, pass { platform: Platform.mobile } to the registry constructor. Narrowing a browser window alone does not switch targets.",
+      "symbols": [],
+      "keywords": [
+        "feature",
+        "modules",
+        "check",
+        "both",
+        "platforms"
+      ],
+      "examples": []
+    },
+    {
+      "id": "navigation.html",
+      "guide": "Navigate with useRoute",
+      "title": "Navigate with useRoute",
+      "url": "navigation.html",
+      "description": "Call useRoute() in a registered layout, page or nested component. The return type is RouteInfo<THandle>. One hook supplies navigation, matched parameters, route metadata and title control.",
+      "symbols": [],
+      "keywords": [
+        "useroute",
+        "navigate",
+        "with"
+      ],
+      "examples": []
+    },
+    {
+      "id": "navigation.html#read-a-url",
+      "guide": "Navigate with useRoute",
+      "title": "Read a URL",
+      "url": "navigation.html#read-a-url",
+      "description": "For the route /students/:id, open /students/42?tab=fees&tag=a&tag=b#history.\nExpect student 42, the fees tab and both tags. queryParams.tag contains only the last value. Use searchParams.getAll for repeated keys. routeMeta is the deepest match, and handle is its optional payload or null. The generic describes the payload you registered. It does not validate arbitrary data.",
+      "symbols": [
+        "useRoute",
+        "RouteInfo.urlParams",
+        "RouteInfo.queryParams",
+        "RouteInfo.searchParams",
+        "RouteInfo.location",
+        "RouteInfo.handle"
+      ],
+      "keywords": [
+        "queryparams.tag",
+        "searchparams.getall",
+        "routemeta",
+        "navigate",
+        "with",
+        "useroute",
+        "read",
+        "url",
+        "routeinfo",
+        "urlparams",
+        "queryparams",
+        "searchparams",
+        "location",
+        "handle"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useRoute } from \"mfront\"\n\nexport function StudentSummary() {\n    const route = useRoute<{ feature: string }>()\n    return (\n        <section>\n            <h1>Student {route.urlParams.id}</h1>\n            <p>Tab {route.queryParams.tab ?? \"profile\"}</p>\n            <p>Tags {route.searchParams.getAll(\"tag\").join(\", \")}</p>\n            <p>{route.location.hash} · {route.handle?.feature}</p>\n        </section>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "navigation.html#change-filters-and-preserve-the-rest-of-the-url",
+      "guide": "Navigate with useRoute",
+      "title": "Change filters and preserve the rest of the URL",
+      "url": "navigation.html#change-filters-and-preserve-the-rest-of-the-url",
+      "description": "setQueryParams updates the specified keys. A null value removes a key. Other parameters, hash and location state survive. By default it replaces the current entry. Pass false for a new history entry, so Back returns to the previous filter.",
+      "symbols": [
+        "useRoute",
+        "RouteInfo.queryParams",
+        "RouteInfo.setQueryParams"
+      ],
+      "keywords": [
+        "setqueryparams",
+        "navigate",
+        "with",
+        "useroute",
+        "change",
+        "filters",
+        "and",
+        "preserve",
+        "the",
+        "rest",
+        "of",
+        "url",
+        "routeinfo",
+        "queryparams"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useRoute } from \"mfront\"\n\nexport function Pagination() {\n    const route = useRoute()\n    const value = Number(route.queryParams.page)\n    const page = Number.isSafeInteger(value) && value > 0 ? value : 1\n\n    return (\n        <>\n            <button onClick={() => route.setQueryParams({ page: page + 1 }, false)}>Next</button>\n            <button onClick={() => route.setQueryParams({ page: null, search: null })}>Reset filters</button>\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "navigation.html#navigate-replace-and-open-external-destinations",
+      "guide": "Navigate with useRoute",
+      "title": "Navigate, replace and open external destinations",
+      "url": "navigation.html#navigate-replace-and-open-external-destinations",
+      "description": "navigate(-1) goes back one entry. History can lead outside the application. Use a known internal path for a predictable Cancel action. route.url is the full browser URL. location provides pathname, search, hash, key and state. Shareable filters belong in the URL.\nExternal HTTP and HTTPS links use the browser. The second argument of external opens a new tab when true. Use a trusted destination.",
+      "symbols": [
+        "useRoute",
+        "RouteInfo.navigate",
+        "RouteInfo.replace",
+        "RouteInfo.back",
+        "RouteInfo.forward",
+        "RouteInfo.reload",
+        "RouteInfo.external"
+      ],
+      "keywords": [
+        "route.url",
+        "navigate",
+        "with",
+        "useroute",
+        "replace",
+        "and",
+        "open",
+        "external",
+        "destinations",
+        "routeinfo",
+        "back",
+        "forward",
+        "reload"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useRoute } from \"mfront\"\n\nexport function NavigationControls() {\n    const route = useRoute()\n    return (\n        <nav>\n            <button onClick={() => route.navigate(\"/students\", { state: { from: \"home\" } })}>Students</button>\n            <button onClick={() => route.replace(\"/\")}>Replace with home</button>\n            <button onClick={() => route.back()}>Back</button>\n            <button onClick={() => route.forward()}>Forward</button>\n            <button onClick={() => route.reload()}>Reload</button>\n            <button onClick={() => route.external(\"https://example.org/help\", true)}>Help</button>\n        </nav>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "navigation.html#set-a-title-when-a-record-loads",
+      "guide": "Navigate with useRoute",
+      "title": "Set a title when a record loads",
+      "url": "navigation.html#set-a-title-when-a-record-loads",
+      "description": "The dynamic title takes precedence over the registered route title, then config.defaultTitle, then the original HTML title. Pass undefined to clear the override. A location change resets it. Include the location key when the same component needs to reapply a title after a query change.",
+      "symbols": [
+        "useEffect",
+        "useRoute",
+        "RouteInfo.setPageTitle",
+        "RouteInfo.location"
+      ],
+      "keywords": [
+        "config.defaulttitle",
+        "navigate",
+        "with",
+        "useroute",
+        "set",
+        "title",
+        "when",
+        "record",
+        "loads",
+        "useeffect",
+        "routeinfo",
+        "setpagetitle",
+        "location"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useEffect, useRoute } from \"mfront\"\n\nexport function StudentHeading({ name }: { name?: string }) {\n    const { setPageTitle, location } = useRoute()\n    useEffect(() => {\n        setPageTitle(name)\n    }, [name, location.key, setPageTitle])\n\n    return <h1>{name ?? \"Student\"}</h1>\n}"
+        }
+      ]
+    },
+    {
+      "id": "recipes.html",
+      "guide": "Common application tasks",
+      "title": "Common application tasks",
+      "url": "recipes.html",
+      "description": "These examples combine the same public hooks used in the individual guides. The sample server is expected to return JSON at the paths shown.",
+      "symbols": [],
+      "keywords": [
+        "common",
+        "application",
+        "tasks"
+      ],
+      "examples": []
+    },
+    {
+      "id": "recipes.html#load-a-student-by-url-and-update-the-browser-title",
+      "guide": "Common application tasks",
+      "title": "Load a student by URL and update the browser title",
+      "url": "recipes.html#load-a-student-by-url-and-update-the-browser-title",
+      "description": "Register this component at /students/:id. A change to the ID cancels the previous request. A successful response sets the page title to the student’s name.",
+      "symbols": [
+        "useEffect",
+        "useHTTPClient",
+        "useRoute",
+        "useState",
+        "RouteInfo.urlParams",
+        "RouteInfo.location",
+        "RouteInfo.setPageTitle",
+        "HTTPClient.get"
+      ],
+      "keywords": [
+        "common",
+        "application",
+        "tasks",
+        "load",
+        "student",
+        "by",
+        "url",
+        "and",
+        "update",
+        "the",
+        "browser",
+        "title",
+        "useeffect",
+        "usehttpclient",
+        "useroute",
+        "usestate",
+        "routeinfo",
+        "urlparams",
+        "location",
+        "setpagetitle",
+        "httpclient",
+        "get",
+        "fetch",
+        "retrieve",
+        "callback"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useEffect, useHTTPClient, useRoute, useState } from \"mfront\"\n\ninterface Student {\n    name: string\n}\n\nexport default function StudentDetails() {\n    const { urlParams, location, setPageTitle } = useRoute()\n    const http = useHTTPClient()\n    const [name, setName] = useState(\"\")\n    const [error, setError] = useState(\"\")\n    const id = urlParams.id\n\n    useEffect(() => {\n        if (!id) {\n            return\n        }\n        const controller = new AbortController()\n        setName(\"\")\n        setError(\"\")\n        void http.get<Student>(\"/students/\" + encodeURIComponent(id), {\n            signal: controller.signal,\n            onSuccess: body => {\n                if (body?.name) {\n                    setName(body.name)\n                } else {\n                    setError(\"No student returned\")\n                }\n            },\n            onError: reason => setError(reason.message),\n        })\n        return () => controller.abort()\n    }, [id, http])\n\n    useEffect(() => {\n        setPageTitle(name || undefined)\n    }, [name, location.key, setPageTitle])\n\n    if (!id || error) {\n        return <p role=\"alert\">{error || \"Missing student ID\"}</p>\n    }\n    return <h1>{name || \"Loading…\"}</h1>\n}"
+        }
+      ]
+    },
+    {
+      "id": "recipes.html#save-a-form-and-open-the-new-record",
+      "guide": "Common application tasks",
+      "title": "Save a form and open the new record",
+      "url": "recipes.html#save-a-form-and-open-the-new-record",
+      "description": "Use this form on a create page. It expects the server to return an object containing the created record’s ID. The submit button stays disabled until the request finishes.\nreplace removes the create page from the current history entry so Back is less likely to reopen a submitted form. For binary data, see file transfers.",
+      "symbols": [
+        "useHTTPClient",
+        "useRoute",
+        "useState",
+        "HTTPClient.post",
+        "RouteInfo.replace"
+      ],
+      "keywords": [
+        "common",
+        "application",
+        "tasks",
+        "save",
+        "form",
+        "and",
+        "open",
+        "the",
+        "new",
+        "record",
+        "usehttpclient",
+        "useroute",
+        "usestate",
+        "httpclient",
+        "post",
+        "routeinfo",
+        "replace"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useHTTPClient, useRoute, useState } from \"mfront\"\n\nexport function NewStudent() {\n    const http = useHTTPClient()\n    const route = useRoute()\n    const [saving, setSaving] = useState(false)\n    const [error, setError] = useState(\"\")\n\n    async function save(name: string) {\n        if (!name.trim() || saving) {\n            return\n        }\n        setSaving(true)\n        setError(\"\")\n        try {\n            const result = await http.post<{ id: number }>(\"/students\", {\n                json: { name: name.trim() },\n            })\n            if (result.isSuccess && result.body?.id !== undefined) {\n                await route.replace(\"/students/\" + result.body.id)\n            } else {\n                setError(result.message ?? \"Could not confirm the new record\")\n            }\n        } finally {\n            setSaving(false)\n        }\n    }\n\n    return (\n        <form onSubmit={event => {\n            event.preventDefault()\n            const data = new FormData(event.currentTarget)\n            void save(String(data.get(\"name\") ?? \"\"))\n        }}>\n            <label>Name <input name=\"name\" required /></label>\n            <button disabled={saving}>Save</button>\n            {error && <p role=\"alert\">{error}</p>}\n        </form>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "registry.html",
+      "guide": "Registry and application boot",
+      "title": "Registry and application boot",
+      "url": "registry.html",
+      "description": "An MRegistry supplies three things to MFront.boot(). Its config holds settings, its adapter supplies services and shared UI, and its route declares the pages. A registry instance belongs to one application startup.",
+      "symbols": [],
+      "keywords": [
+        "mfront.boot",
+        "registry",
+        "and",
+        "application",
+        "boot"
+      ],
+      "examples": []
+    },
+    {
+      "id": "registry.html#connect-the-three-classes",
+      "guide": "Registry and application boot",
+      "title": "Connect the three classes",
+      "url": "registry.html#connect-the-three-classes",
+      "description": "Use the default exports from AppConfig, AppAdapter and AppRoute. Save this as src/config/app-registry.ts.\nThe concrete types remain visible on new AppRegistry(). The framework uses the shared MRegistry contract.",
+      "symbols": [
+        "MRegistry",
+        "MRegistryOptions"
+      ],
+      "keywords": [
+        "registry",
+        "and",
+        "application",
+        "boot",
+        "connect",
+        "the",
+        "three",
+        "classes",
+        "mregistry",
+        "mregistryoptions"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import type { MRegistry, MRegistryOptions } from \"mfront\"\nimport AppConfig from \"./app-config\"\nimport AppAdapter from \"./app-adapter\"\nimport AppRoute from \"./app-route\"\n\nexport default class AppRegistry implements MRegistry {\n    config = new AppConfig()\n    adapter = new AppAdapter()\n    route: AppRoute\n\n    constructor(options?: MRegistryOptions) {\n        this.route = new AppRoute(options)\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "registry.html#boot-once-in-main-tsx",
+      "guide": "Registry and application boot",
+      "title": "Boot once in main.tsx",
+      "url": "registry.html#boot-once-in-main-tsx",
+      "description": "Use the same ID as the element in your HTML. The framework returns early for a null holder. The explicit check above makes an incorrect ID visible.\nonRootCommitted fires once after the root commits. A lazy page may still show its fallback, and requests may still be pending. Use request callbacks for data readiness. Boot returns void. Access the active settings through useAppContext.",
+      "symbols": [
+        "MFront",
+        "MFront.boot"
+      ],
+      "keywords": [
+        "onrootcommitted",
+        "useappcontext",
+        "registry",
+        "and",
+        "application",
+        "boot",
+        "once",
+        "in",
+        "main",
+        "tsx",
+        "mfront"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MFront } from \"mfront\"\nimport AppRegistry from \"./config/app-registry\"\n\nconst holder = document.getElementById(\"root\")\nif (!holder) {\n    throw new Error(\"Missing application container\")\n}\n\nMFront.boot({\n    viewHolder: holder,\n    registry: new AppRegistry(),\n    onRootCommitted: () => {\n        document.getElementById(\"splash\")?.remove()\n    },\n})"
+        }
+      ]
+    },
+    {
+      "id": "registry.html#what-runs-first",
+      "guide": "Registry and application boot",
+      "title": "What runs first?",
+      "url": "registry.html#what-runs-first",
+      "description": "The registry constructs config, adapter and route objects. Avoid reading the application store in their constructors. Boot merges configuration into the store, reads the UI adapter, and applies any UI actions and static configuration. Boot creates the HTTP client and supplies its context getter. The router initializes layouts, calls registerRoute and builds the browser router. React mounts the providers and page tree. The commit callback can now hide an initial splash screen.",
+      "symbols": [],
+      "keywords": [
+        "registerroute",
+        "registry",
+        "and",
+        "application",
+        "boot",
+        "what",
+        "runs",
+        "first"
+      ],
+      "examples": []
+    },
+    {
+      "id": "registry.html#choose-a-platform",
+      "guide": "Registry and application boot",
+      "title": "Choose a platform",
+      "url": "registry.html#choose-a-platform",
+      "description": "Usually new AppRegistry() is enough. The route uses the build platform and falls back to web. For a targeted preview you can supply a registry option instead.\nPass the chosen instance to the single boot call. A route option changes platform-based registration. It leaves build-time asset paths and env.app unchanged.",
+      "symbols": [
+        "Platform",
+        "Platform.mobile"
+      ],
+      "keywords": [
+        "env.app",
+        "registry",
+        "and",
+        "application",
+        "boot",
+        "choose",
+        "platform",
+        "mobile"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { Platform } from \"mfront\"\nimport AppRegistry from \"./config/app-registry\"\n\nconst preview = new AppRegistry({ platform: Platform.mobile })\nconsole.log(preview.route.isMobile()) // true"
+        }
+      ]
+    },
+    {
+      "id": "routes.html",
+      "guide": "Routes and layouts",
+      "title": "Routes and layouts",
+      "url": "routes.html",
+      "description": "A route maps a URL to a page. A layout wraps the page and stays responsible for shared controls. The matched page appears where the layout renders PageSlot.",
+      "symbols": [],
+      "keywords": [
+        "pageslot",
+        "routes",
+        "and",
+        "layouts"
+      ],
+      "examples": []
+    },
+    {
+      "id": "routes.html#register-a-list-and-details-page",
+      "guide": "Routes and layouts",
+      "title": "Register a list and details page",
+      "url": "routes.html#register-a-list-and-details-page",
+      "description": "Save src/config/app-route.tsx. This example runs independently with the registry and adapter guides.\nSupply the component function. JSX such as <Details /> is an element that has already been created. Route registration needs the component itself. Optional pageKey supplies a React element key. It does not make duplicate URLs unique.",
+      "symbols": [
+        "MRoute",
+        "PageSlot",
+        "useRoute",
+        "UIPlatform",
+        "RouteInfo.navigate",
+        "RouteInfo.urlParams",
+        "RouteInfo.queryParams",
+        "RouteInfo.addPublicRoute"
+      ],
+      "keywords": [
+        "pagekey",
+        "routes",
+        "and",
+        "layouts",
+        "register",
+        "list",
+        "details",
+        "page",
+        "mroute",
+        "pageslot",
+        "useroute",
+        "uiplatform",
+        "routeinfo",
+        "navigate",
+        "urlparams",
+        "queryparams",
+        "addpublicroute"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MRoute, PageSlot, useRoute, type UIPlatform } from \"mfront\"\n\nfunction DirectoryLayout() {\n    const route = useRoute()\n    return (\n        <>\n            <nav>\n                <button onClick={() => route.navigate(\"/\")}>Home</button>\n                <button onClick={() => route.navigate(\"/students\")}>Students</button>\n            </nav>\n            <main><PageSlot /></main>\n        </>\n    )\n}\n\nfunction Home() {\n    return <h1>Directory</h1>\n}\n\nfunction Students() {\n    const route = useRoute()\n    return <button onClick={() => route.navigate(\"/students/42?tab=fees\")}>Student 42</button>\n}\n\nfunction Details() {\n    const { urlParams, queryParams } = useRoute()\n    return <h1>Student {urlParams.id} · {queryParams.tab ?? \"profile\"}</h1>\n}\n\nexport default class AppRoute extends MRoute {\n    override setPublicLayout() {\n        return DirectoryLayout\n    }\n\n    override registerRoute(route: MRoute, platform: UIPlatform): void {\n        route.addPublicRoute({ url: \"/\", component: Home, title: \"Home\" })\n        route.addPublicRoute({ url: \"/students\", component: Students, title: \"Students\" })\n        route.addPublicRoute({\n            url: \"/students/:id\",\n            component: Details,\n            title: \"Details\",\n            handle: { feature: \"students\" },\n        })\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "routes.html#choose-a-layout",
+      "guide": "Routes and layouts",
+      "title": "Choose a layout",
+      "url": "routes.html#choose-a-layout",
+      "description": "Register with Override Default behavior addPublicRoute setPublicLayout Uses the default layout. addPrivateRoute setPrivateLayout Falls back to the default layout. addDefaultRoute setDefaultLayout Renders the child outlet. addAuthRoute setAuthLayout Falls back to the default layout. addRoute(name, page) setOtherLayout or setLayout Uses the named layout or falls back to default.\nA private layout only chooses presentation. Your application’s identity and permission logic must protect restricted operations. A page registered in an auth layout can be a sign-in form.",
+      "symbols": [],
+      "keywords": [
+        "addpublicroute",
+        "setpubliclayout",
+        "addprivateroute",
+        "setprivatelayout",
+        "adddefaultroute",
+        "setdefaultlayout",
+        "addauthroute",
+        "setauthlayout",
+        "setotherlayout",
+        "setlayout",
+        "routes",
+        "and",
+        "layouts",
+        "choose",
+        "layout"
+      ],
+      "examples": []
+    },
+    {
+      "id": "routes.html#separate-a-sign-in-page-from-the-main-shell",
+      "guide": "Routes and layouts",
+      "title": "Separate a sign-in page from the main shell",
+      "url": "routes.html#separate-a-sign-in-page-from-the-main-shell",
+      "description": "Use the auth layout for a standalone sign-in screen and the private layout for the workspace sidebar. Both render the matched page through PageSlot.",
+      "symbols": [
+        "MRoute",
+        "PageSlot"
+      ],
+      "keywords": [
+        "pageslot",
+        "routes",
+        "and",
+        "layouts",
+        "separate",
+        "sign",
+        "in",
+        "page",
+        "from",
+        "the",
+        "main",
+        "shell",
+        "mroute"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MRoute, PageSlot } from \"mfront\"\n\nfunction AuthLayout() {\n    return <main className=\"sign-in\"><PageSlot /></main>\n}\n\nfunction WorkspaceLayout() {\n    return <section><aside>Workspace</aside><PageSlot /></section>\n}\n\nexport class AccountRoutes extends MRoute {\n    override setAuthLayout() { return AuthLayout }\n    override setPrivateLayout() { return WorkspaceLayout }\n\n    override registerRoute(route: MRoute) {\n        route.addAuthRoute({ url: \"/sign-in\", component: () => <h1>Sign in</h1> })\n        route.addPrivateRoute({ url: \"/account\", component: () => <h1>Account</h1> })\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "routes.html#add-a-printable-view-and-error-pages",
+      "guide": "Routes and layouts",
+      "title": "Add a printable view and error pages",
+      "url": "routes.html#add-a-printable-view-and-error-pages",
+      "description": "The router adds * and /unauthorized fallbacks unless matching paths were registered explicitly. Layouts need distinct names. The first registration for a name wins. Duplicate literal page URLs across layouts throw. Avoid patterns that differ only in parameter names.",
+      "symbols": [
+        "MRoute",
+        "PageSlot"
+      ],
+      "keywords": [
+        "routes",
+        "and",
+        "layouts",
+        "add",
+        "printable",
+        "view",
+        "error",
+        "pages",
+        "mroute",
+        "pageslot"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MRoute, PageSlot } from \"mfront\"\n\nconst printLayout = \"directory-print\"\n\nexport class ReportRoutes extends MRoute {\n    override setOtherLayout() {\n        this.setLayout(printLayout, () => <article><PageSlot /></article>)\n    }\n\n    override registerRoute(route: MRoute) {\n        route.addRoute(printLayout, {\n            url: \"/report/print\",\n            component: () => <h1>Printable report</h1>,\n        })\n    }\n\n    override setNotFoundPage() { return () => <h1>Page missing</h1> }\n    override setUnauthorizedPage() { return () => <h1>Access required</h1> }\n    override setErrorPage() { return () => <h1>Unable to display this view</h1> }\n}"
+        }
+      ]
+    },
+    {
+      "id": "routes.html#deploy-under-a-prefix",
+      "guide": "Routes and layouts",
+      "title": "Deploy under a prefix",
+      "url": "routes.html#deploy-under-a-prefix",
+      "description": "For a site mounted at /directory/, override setBaseUrl() to return \"/directory\", set the build base to \"/directory/\" and keep registered paths such as /students relative to that application root. Refresh a deep link to check the hosting fallback. See build configuration.",
+      "symbols": [],
+      "keywords": [
+        "setbaseurl",
+        "routes",
+        "and",
+        "layouts",
+        "deploy",
+        "under",
+        "prefix"
+      ],
+      "examples": []
+    },
+    {
+      "id": "start.html",
+      "guide": "Your first application",
+      "title": "Your first application",
+      "url": "start.html",
+      "description": "Start from a React and TypeScript UI project with MFront installed. In a workspace that already contains the starter and its libraries, run these commands from the workspace root.\nFollow the URL printed by Vite. In the supplied starter, / opens the welcome page. Visit /explore if the example module is registered. To keep the starter intact, try the example below in a separate configured UI project.",
+      "symbols": [],
+      "keywords": [
+        "your",
+        "first",
+        "application"
+      ],
+      "examples": [
+        {
+          "language": "sh",
+          "code": "pnpm install\npnpm start"
+        }
+      ]
+    },
+    {
+      "id": "start.html#mount-one-page",
+      "guide": "Your first application",
+      "title": "Mount one page",
+      "url": "start.html#mount-one-page",
+      "description": "In index.html, the element ID must match the value read in main.tsx. Keep your existing ID if you already have one.\nPut this complete example in src/main.tsx. It needs no backend or component kit.\nSelect Open student 42. The URL changes to /students/42, the browser title becomes Student and the Home button stays visible. The layout owns the button. The matched page occupies PageSlot.",
+      "symbols": [
+        "MAdapter",
+        "MFront",
+        "MRoute",
+        "PageSlot",
+        "useRoute",
+        "UIPlatform",
+        "RouteInfo.navigate",
+        "RouteInfo.urlParams",
+        "RouteInfo.addPublicRoute",
+        "MFront.boot"
+      ],
+      "keywords": [
+        "index.html",
+        "main.tsx",
+        "pageslot",
+        "your",
+        "first",
+        "application",
+        "mount",
+        "one",
+        "page",
+        "madapter",
+        "mfront",
+        "mroute",
+        "useroute",
+        "uiplatform",
+        "routeinfo",
+        "navigate",
+        "urlparams",
+        "addpublicroute",
+        "boot"
+      ],
+      "examples": [
+        {
+          "language": "html",
+          "code": "<!doctype html>\n<html lang=\"en\">\n  <head><meta charset=\"utf-8\"><title>Directory</title></head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>\n  </body>\n</html>"
+        },
+        {
+          "language": "tsx",
+          "code": "import { MAdapter, MFront, MRoute, PageSlot, useRoute, type UIPlatform } from \"mfront\"\n\nfunction Layout() {\n    const route = useRoute()\n    return (\n        <>\n            <button onClick={() => route.navigate(\"/\")}>Home</button>\n            <main><PageSlot /></main>\n        </>\n    )\n}\n\nfunction Home() {\n    const route = useRoute()\n    return <button onClick={() => route.navigate(\"/students/42\")}>Open student 42</button>\n}\n\nfunction Student() {\n    const { urlParams } = useRoute()\n    return <h1>Student {urlParams.id}</h1>\n}\n\nclass AppRoute extends MRoute {\n    override setPublicLayout() {\n        return Layout\n    }\n\n    override registerRoute(route: MRoute, platform: UIPlatform): void {\n        route.addPublicRoute({ url: \"/\", component: Home, title: \"Home\" })\n        route.addPublicRoute({ url: \"/students/:id\", component: Student, title: \"Student\" })\n    }\n}\n\nclass AppAdapter extends MAdapter {\n    override setUIAdapter() { return {} }\n    override setCentralUI() { return null }\n    override setSuspense() { return <p>Loading…</p> }\n}\n\nMFront.boot({\n    viewHolder: document.getElementById(\"root\"),\n    registry: {\n        config: { defaultTitle: \"Directory\" },\n        adapter: new AppAdapter(),\n        route: new AppRoute(),\n    },\n})"
+        }
+      ]
+    },
+    {
+      "id": "start.html#split-the-file-when-the-project-grows",
+      "guide": "Your first application",
+      "title": "Split the file when the project grows",
+      "url": "start.html#split-the-file-when-the-project-grows",
+      "description": "Move the configuration, adapter and route classes to src/config/. Create AppRegistry to construct them. Keep the single call to MFront.boot in main.tsx. Files containing JSX need the.tsx extension.\nFor a deployed application, configure the host to serve the entry HTML for application deep links. Verify that refreshing /students/42 works and that API requests still reach the server.",
+      "symbols": [],
+      "keywords": [
+        "mfront.boot",
+        "main.tsx",
+        "your",
+        "first",
+        "application",
+        "split",
+        "the",
+        "file",
+        "when",
+        "project",
+        "grows"
+      ],
+      "examples": []
+    },
+    {
+      "id": "static-config.html",
+      "guide": "Static configuration",
+      "title": "Static configuration",
+      "url": "static-config.html",
+      "description": "Use static configuration for shared application data such as menus, help links and display labels. The adapter supplies the initial value during boot. Each project decides which properties exist.",
+      "symbols": [],
+      "keywords": [
+        "static",
+        "configuration"
+      ],
+      "examples": []
+    },
+    {
+      "id": "static-config.html#_1-define-a-menu",
+      "guide": "Static configuration",
+      "title": "1. Define a menu",
+      "url": "static-config.html#_1-define-a-menu",
+      "description": "Save src/config/app-static-config.ts. This example has a nested list of links. Give the list a readonly type if consumers should never push new entries into it.\nRegister corresponding routes before using the menu. A link is only data. It does not register a page or grant access.",
+      "symbols": [],
+      "keywords": [
+        "static",
+        "configuration",
+        "define",
+        "menu"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "export interface MenuLink {\n    label: string\n    path: string\n}\n\nexport default class AppStaticConfig {\n    readonly links: readonly MenuLink[] = [\n        { label: \"Home\", path: \"/\" },\n        { label: \"Students\", path: \"/students\" },\n    ]\n    readonly helpUrl: string = \"https://example.org/help\"\n}"
+        }
+      ]
+    },
+    {
+      "id": "static-config.html#_2-supply-it-through-the-adapter",
+      "guide": "Static configuration",
+      "title": "2. Supply it through the adapter",
+      "url": "static-config.html#_2-supply-it-through-the-adapter",
+      "description": "This complete src/config/app-adapter.ts variant uses native HTML. If you already have an adapter, keep its existing UI and add the generic argument and setStaticConfig method.\nMStaticConfig<T> applies TypeScript’s Readonly<T> to the top level. It does not recursively freeze nested objects. A class file alone does nothing until the active adapter returns an instance.",
+      "symbols": [
+        "MAdapter",
+        "MStaticConfig"
+      ],
+      "keywords": [
+        "setstaticconfig",
+        "static",
+        "configuration",
+        "supply",
+        "it",
+        "through",
+        "the",
+        "adapter",
+        "madapter",
+        "mstaticconfig"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { MAdapter, type MStaticConfig } from \"mfront\"\nimport AppStaticConfig from \"./app-static-config\"\n\nexport default class AppAdapter extends MAdapter<AppStaticConfig> {\n    override setCentralUI() { return null }\n    override setSuspense() { return null }\n    override setUIAdapter() { return {} }\n\n    override setStaticConfig(): MStaticConfig<AppStaticConfig> {\n        return new AppStaticConfig()\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "static-config.html#_3-describe-the-shared-data-to-typescript",
+      "guide": "Static configuration",
+      "title": "3. Describe the shared data to TypeScript",
+      "url": "static-config.html#_3-describe-the-shared-data-to-typescript",
+      "description": "For typed selectors throughout this application, put the following in src/app-types.d.ts. If that file already extends AppConfig, add the second interface in the same module declaration.\nThe adapter generic checks the value you supply. Partial accounts for startup and partial updates. The declaration tells consumers of the shared store which fields this application expects. Keep this declaration in the consuming application, since two projects may define different menus.",
+      "symbols": [],
+      "keywords": [
+        "appconfig",
+        "static",
+        "configuration",
+        "describe",
+        "the",
+        "shared",
+        "data",
+        "to",
+        "typescript"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import \"mfront\"\nimport type DirectorySettings from \"./config/app-static-config\"\n\ndeclare module \"mfront\" {\n    interface AppStaticConfig extends Partial<DirectorySettings> {}\n}"
+        }
+      ]
+    },
+    {
+      "id": "static-config.html#_4-render-the-menu-in-a-layout",
+      "guide": "Static configuration",
+      "title": "4. Render the menu in a layout",
+      "url": "static-config.html#_4-render-the-menu-in-a-layout",
+      "description": "Return DirectoryLayout from the route’s layout method. Without a registered static configuration, staticConfig can be undefined. Optional chaining keeps the page usable.",
+      "symbols": [
+        "PageSlot",
+        "useAppContext",
+        "useRoute",
+        "RouteInfo.navigate"
+      ],
+      "keywords": [
+        "directorylayout",
+        "staticconfig",
+        "static",
+        "configuration",
+        "render",
+        "the",
+        "menu",
+        "in",
+        "layout",
+        "pageslot",
+        "useappcontext",
+        "useroute",
+        "routeinfo",
+        "navigate"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { PageSlot, useAppContext, useRoute } from \"mfront\"\n\nexport function DirectoryLayout() {\n    const links = useAppContext(state => state.staticConfig?.links)\n    const route = useRoute()\n\n    return (\n        <>\n            <nav aria-label=\"Directory\">\n                {links?.map(link => (\n                    <button key={link.path} onClick={() => route.navigate(link.path)}>\n                        {link.label}\n                    </button>\n                ))}\n            </nav>\n            <PageSlot />\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "static-config.html#_5-replace-one-setting",
+      "guide": "Static configuration",
+      "title": "5. Replace one setting",
+      "url": "static-config.html#_5-replace-one-setting",
+      "description": "The store shallowly merges top-level keys. Replacing links replaces the whole array. Use a dedicated store for changing filters or unsaved form values. Static configuration is visible to browser code.",
+      "symbols": [
+        "useAppContext",
+        "useAppContext.get"
+      ],
+      "keywords": [
+        "static",
+        "configuration",
+        "replace",
+        "one",
+        "setting",
+        "useappcontext",
+        "get"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport function changeHelpSite() {\n    const state = useAppContext.get()\n    if (state.staticConfig) {\n        state.setStaticConfig({ helpUrl: \"https://example.org/support\" })\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "storage.html",
+      "guide": "Remember a browser preference",
+      "title": "Remember a browser preference",
+      "url": "storage.html",
+      "description": "Use useBrowserStorage(\"local\") for preferences across visits, or useBrowserStorage(\"session\") for the current tab. Both support set, get, remove and clear.",
+      "symbols": [],
+      "keywords": [
+        "remember",
+        "browser",
+        "preference"
+      ],
+      "examples": []
+    },
+    {
+      "id": "storage.html#remember-the-last-selected-tab",
+      "guide": "Remember a browser preference",
+      "title": "Remember the last selected tab",
+      "url": "storage.html#remember-the-last-selected-tab",
+      "description": "A storage write does not trigger a React render. The state update changes the display immediately. Reload the same tab to check the saved value.",
+      "symbols": [
+        "useBrowserStorage",
+        "useState"
+      ],
+      "keywords": [
+        "remember",
+        "browser",
+        "preference",
+        "the",
+        "last",
+        "selected",
+        "tab",
+        "usebrowserstorage",
+        "usestate"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useBrowserStorage, useState } from \"mfront\"\n\nconst key = \"directory.selectedTab\"\n\nexport function TabChoice() {\n    const storage = useBrowserStorage(\"session\")\n    const [tab, setTab] = useState(() => storage.get<string>(key) ?? \"profile\")\n\n    function select(value: string) {\n        setTab(value)\n        storage.set(key, value)\n    }\n\n    return (\n        <>\n            <p>Showing {tab}</p>\n            <button onClick={() => select(\"profile\")}>Profile</button>\n            <button onClick={() => select(\"fees\")}>Fees</button>\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "storage.html#store-an-object-outside-react",
+      "guide": "Remember a browser preference",
+      "title": "Store an object outside React",
+      "url": "storage.html#store-an-object-outside-react",
+      "description": "Missing or inaccessible entries return null. Writes and removal return a boolean. Check the result when saving is important. A generic type does not validate previously stored data. Use remove for your own key. clear() affects the entire selected storage area for the origin.",
+      "symbols": [
+        "browserStorage"
+      ],
+      "keywords": [
+        "remember",
+        "browser",
+        "preference",
+        "store",
+        "an",
+        "object",
+        "outside",
+        "react",
+        "browserstorage"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { browserStorage } from \"mfront\"\n\nconst preferences = browserStorage(\"local\")\nconst saved = preferences.set(\"directory.columns\", [\"name\", \"grade\"])\nconst columns = preferences.get<string[]>(\"directory.columns\") ?? [\"name\"]\npreferences.remove(\"directory.columns\")"
+        }
+      ]
+    },
+    {
+      "id": "storage.html#round-trip-unicode-text",
+      "guide": "Remember a browser preference",
+      "title": "Round-trip Unicode text",
+      "url": "storage.html#round-trip-unicode-text",
+      "description": "Base64 is reversible. Use it only for representation. Keep secrets out of browser preferences.",
+      "symbols": [
+        "browserStorage"
+      ],
+      "keywords": [
+        "remember",
+        "browser",
+        "preference",
+        "round",
+        "trip",
+        "unicode",
+        "text",
+        "browserstorage"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { browserStorage } from \"mfront\"\n\nconst storage = browserStorage()\nstorage.set(\"directory.label\", \"শিক্ষার্থী\", { encodeBase64: true })\nconst label = storage.get<string>(\"directory.label\", { decodeBase64: true })"
+        }
+      ]
+    },
+    {
+      "id": "store.html",
+      "guide": "Share feature state with createStore",
+      "title": "Share feature state with createStore",
+      "url": "store.html",
+      "description": "Use component state for one input. Use a feature store when several pages or controls need the same changing value. The application context can stay focused on application settings.",
+      "symbols": [],
+      "keywords": [
+        "share",
+        "feature",
+        "state",
+        "with",
+        "createstore"
+      ],
+      "examples": []
+    },
+    {
+      "id": "store.html#create-a-counter-with-actions",
+      "guide": "Share feature state with createStore",
+      "title": "Create a counter with actions",
+      "url": "store.html#create-a-counter-with-actions",
+      "description": "Save this in cart.ts. Omit the options object for in-memory state. A persistence key should identify one feature and one data shape. Use get() from an action after initialization. Never store private credentials in this example.",
+      "symbols": [
+        "createStore"
+      ],
+      "keywords": [
+        "cart.ts",
+        "share",
+        "feature",
+        "state",
+        "with",
+        "createstore",
+        "create",
+        "counter",
+        "actions"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { createStore } from \"mfront\"\n\ninterface Cart {\n    count: number\n    add(): void\n    reset(): void\n}\n\nexport const useCart = createStore<Cart>((set, get) => ({\n    count: 0,\n    add() {\n        set({ count: get().count + 1 })\n    },\n    reset() {\n        set({ count: 0 })\n    },\n}), {\n    persist: { name: \"directory.cart.v1\" },\n    devtools: true,\n})"
+        }
+      ]
+    },
+    {
+      "id": "store.html#subscribe-from-a-component",
+      "guide": "Share feature state with createStore",
+      "title": "Subscribe from a component",
+      "url": "store.html#subscribe-from-a-component",
+      "description": "Read the count and its update action from the same store. Clicking the button updates every component subscribed to the count.",
+      "symbols": [],
+      "keywords": [
+        "share",
+        "feature",
+        "state",
+        "with",
+        "createstore",
+        "subscribe",
+        "from",
+        "component"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useCart } from \"./cart\"\n\nexport function CartButton() {\n    const count = useCart(state => state.count)\n    const add = useCart(state => state.add)\n    return <button onClick={add}>Add one · {count}</button>\n}"
+        }
+      ]
+    },
+    {
+      "id": "store.html#read-update-and-unsubscribe-outside-react",
+      "guide": "Share feature state with createStore",
+      "title": "Read, update and unsubscribe outside React",
+      "url": "store.html#read-update-and-unsubscribe-outside-react",
+      "description": "Use a single listener argument to observe the whole state. Selector subscriptions can also accept an equalityFn. Return the unsubscribe function from a component effect when the component owns the subscription.",
+      "symbols": [],
+      "keywords": [
+        "equalityfn",
+        "share",
+        "feature",
+        "state",
+        "with",
+        "createstore",
+        "read",
+        "update",
+        "and",
+        "unsubscribe",
+        "outside",
+        "react"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { useCart } from \"./cart\"\n\nconst stop = useCart.subscribe(\n    state => state.count,\n    (current, previous) => console.log(previous, current),\n    { fireImmediately: true },\n)\n\nuseCart.get().add()\nuseCart.set(state => ({ count: state.count + 2 }))\nstop()"
+        }
+      ]
+    },
+    {
+      "id": "storybook-guide.html",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Adding examples to MFront Storybook",
+      "url": "storybook-guide.html",
+      "description": "Each component has one story file. Each named export in that file is an example in the sidebar. To add an example to Item, open stories/item.stories.jsx. To introduce a component, start a new file under stories/ in mfront-ui-stories.",
+      "symbols": [],
+      "keywords": [
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook"
+      ],
+      "examples": []
+    },
+    {
+      "id": "storybook-guide.html#run-storybook-locally",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Run Storybook locally",
+      "url": "storybook-guide.html#run-storybook-locally",
+      "description": "Keep mfront-ui-stories, mfront-ui, mfront-ui-tailwind, mfront and mfront-docs together in the development workspace. Install workspace dependencies first. The docs project runs Storybook and links to these local packages.\nFrom the workspace root, run the following commands with Node.js 24 or newer.\nOpen Storybook and select Open Source → Components. Leave the server running while editing. If it is already running, use the existing tab. The server uses port 6006 and will stop if the port is occupied.",
+      "symbols": [],
+      "keywords": [
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook",
+        "run",
+        "locally"
+      ],
+      "examples": [
+        {
+          "language": "sh",
+          "code": "cd mfront-dependency/mfront-docs\npnpm install --frozen-lockfile\npnpm storybook"
+        }
+      ]
+    },
+    {
+      "id": "storybook-guide.html#add-an-example-to-an-existing-component",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Add an example to an existing component",
+      "url": "storybook-guide.html#add-an-example-to-an-existing-component",
+      "description": "For example, to show an account with two columns, append this function to stories/item.stories.jsx. That file already imports the components below. Keep its existing default export.\nSave and open Open Source → Components → Item → Account Summary. The export name supplies the example name. For an avatar with fallback initials, see the existing ProfileImage example in the same file.",
+      "symbols": [],
+      "keywords": [
+        "profileimage",
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook",
+        "add",
+        "an",
+        "example",
+        "existing",
+        "component"
+      ],
+      "examples": [
+        {
+          "language": "jsx",
+          "code": "export function AccountSummary() {\n    return (\n        <Item variant=\"outline\">\n            <ItemMedia>AR</ItemMedia>\n            <ItemBody>\n                <ItemTitle>Amina Rahman</ItemTitle>\n                <ItemSubTitle>Software Engineer</ItemSubTitle>\n            </ItemBody>\n            <ItemBody>\n                <ItemTitle>AC-104</ItemTitle>\n                <ItemSubTitle>Account ID</ItemSubTitle>\n            </ItemBody>\n        </Item>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "storybook-guide.html#create-a-new-component-story",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Create a new component story",
+      "url": "storybook-guide.html#create-a-new-component-story",
+      "description": "Use a lowercase filename such as stories/status-badge.stories.jsx. The example below uses the existing public Badge API. Replace Badge and its props with your component. If a file already exists for that component, add a named export there instead.\ntitle sets the sidebar path. index.mjs adds Open Source automatically and discovers nested.stories.jsx and.stories.tsx files. component tells Storybook what to render. Import the public component from mfront-ui so the example exercises the registered adapter. args supplies initial props. Change them in Controls to try different values. argTypes defines the available controls. Use choices supported by the public prop type. Use layout: \"padded\" for forms and lists, or \"centered\" for small components.\nIf the component itself is new, check its public export in mfront-ui and adapter registration in mfront-ui-tailwind/src/ui-implementation.ts before adding stories.",
+      "symbols": [],
+      "keywords": [
+        "index.mjs",
+        "argtypes",
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook",
+        "create",
+        "new",
+        "component",
+        "story"
+      ],
+      "examples": [
+        {
+          "language": "jsx",
+          "code": "import React from \"react\"\nimport { Badge } from \"mfront-ui\"\n\nexport default {\n    title: \"Components/StatusBadge\",\n    component: Badge,\n    parameters: { layout: \"centered\" },\n    argTypes: {\n        variant: { control: \"select\", options: [\"success\", \"secondary\"] },\n        children: { control: \"text\", name: \"Label\" },\n    },\n}\n\nexport const Playground = {\n    args: { variant: \"success\", children: \"Ready\" },\n}\n\nexport const Pending = {\n    args: { variant: \"secondary\", children: \"Pending\" },\n}"
+        }
+      ]
+    },
+    {
+      "id": "storybook-guide.html#show-interaction",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Show interaction",
+      "url": "storybook-guide.html#show-interaction",
+      "description": "Use a function when readers need to see what a click or selection changes. For example, this export can use the existing imports in stories/button.stories.jsx.\nKeep state local to the example. Use fictional records, local images and simulated responses. For remote search, show loading, results and an empty response. For uploads, let the reader choose a file without sending it to a live service.",
+      "symbols": [],
+      "keywords": [
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook",
+        "show",
+        "interaction"
+      ],
+      "examples": [
+        {
+          "language": "jsx",
+          "code": "export function ClickCounter() {\n    const [count, setCount] = useState(0)\n\n    return (\n        <Button onClick={() => setCount(value => value + 1)}>\n            Clicks {count}\n        </Button>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "storybook-guide.html#choose-examples-for-review",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Choose examples for review",
+      "url": "storybook-guide.html#choose-examples-for-review",
+      "description": "Button — Variants, sizes, icons, disabled state and click feedback Item — Text, icon, image, fallback initials, two bodies and actions SelectField — Single and multiple selection, search, tags, remote options and empty results\nTreat these as coverage suggestions. Check each example against the component contract. Use the paintbrush toolbar to check both Light and Dark, then try a narrow viewport. Check keyboard interaction and visible focus for interactive controls.",
+      "symbols": [],
+      "keywords": [
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook",
+        "choose",
+        "for",
+        "review"
+      ],
+      "examples": []
+    },
+    {
+      "id": "storybook-guide.html#update-the-written-guide",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Update the written guide",
+      "url": "storybook-guide.html#update-the-written-guide",
+      "description": "The following paths are relative to the sibling mfront-docs project.\nEdit the matching AsciiDoc source under guides/. For Item, use guides/ui-layout.adoc. For Button, use guides/button.adoc. Explain when to use the component, show its public imports and include a small working example. Give readers its Storybook sidebar path. Run pnpm start from mfront-docs to generate and preview the written guides. Edit the AsciiDoc source because generation replaces the Markdown output.\nFor a local production check, run these commands from mfront-docs.\nOpen the printed preview URL and visit /storybook/ on the same server. For a Storybook-only build, use pnpm build:storybook. The output goes to docs/.vitepress/dist/storybook. These commands do not publish anything.",
+      "symbols": [],
+      "keywords": [
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook",
+        "update",
+        "the",
+        "written",
+        "guide"
+      ],
+      "examples": [
+        {
+          "language": "sh",
+          "code": "pnpm build\npnpm preview"
+        }
+      ]
+    },
+    {
+      "id": "storybook-guide.html#troubleshooting",
+      "guide": "Adding examples to MFront Storybook",
+      "title": "Troubleshooting",
+      "url": "storybook-guide.html#troubleshooting",
+      "description": "Story missing — Check the filename suffix, unique title and named export. Restart Storybook if a new file is still missing. Controls change but the preview stays the same — If using a custom render function, pass its args to the component, for example render: args ⇒ <Badge {…args} />. Component unavailable — Check the public export, adapter registration and local package links. Styles missing — Check mfront-docs/.storybook/preview.css and use complete Tailwind class names. Router context missing — The host currently provides a memory router only for Sidebar. A new route-dependent example needs a router decorator.\nKeep open-source examples here. Premium and private packages can inherit the shared stories by importing the parent package’s stories array and appending their own directory and add their own examples without duplicating files.",
+      "symbols": [],
+      "keywords": [
+        "adding",
+        "examples",
+        "to",
+        "mfront",
+        "storybook",
+        "troubleshooting"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html",
+      "guide": "Troubleshooting",
+      "title": "Troubleshooting",
+      "url": "troubleshooting.html",
+      "description": "Find fixes for TypeScript configuration, blank pages, duplicate routes, loading indicators, downloads and translation keys.",
+      "symbols": [],
+      "keywords": [
+        "troubleshooting"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#jsx-fails-with-ts17004-or-ts7026",
+      "guide": "Troubleshooting",
+      "title": "JSX fails with TS17004 or TS7026",
+      "url": "troubleshooting.html#jsx-fails-with-ts17004-or-ts7026",
+      "description": "Check that the file uses.tsx, the UI package extends the browser preset, and the package can resolve its own React types. A successful check in a neighboring package does not prove those dependencies resolve here.\nRun these from the affected package. For TS6053, check the preset import and installation. For TS2688 naming react-dom, check @types/react-dom in that package.",
+      "symbols": [],
+      "keywords": [
+        "troubleshooting",
+        "jsx",
+        "fails",
+        "with",
+        "ts17004",
+        "or",
+        "ts7026"
+      ],
+      "examples": [
+        {
+          "language": "sh",
+          "code": "pnpm exec tsc --showConfig\npnpm exec tsc --noEmit"
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting.html#the-browser-is-blank",
+      "guide": "Troubleshooting",
+      "title": "The browser is blank",
+      "url": "troubleshooting.html#the-browser-is-blank",
+      "description": "Check that the HTML holder ID matches viewHolder. Confirm the current URL has a route. If a header appears without its page, add <PageSlot /> inside the active layout. If a lazy page fails, check the default export and import path.",
+      "symbols": [],
+      "keywords": [
+        "viewholder",
+        "troubleshooting",
+        "the",
+        "browser",
+        "is",
+        "blank"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#the-route-already-exists",
+      "guide": "Troubleshooting",
+      "title": "The route already exists",
+      "url": "troubleshooting.html#the-route-already-exists",
+      "description": "Search for the URL in both the application and its modules. Keep one registration. A different layout or pageKey still uses the same URL. Register each module once.",
+      "symbols": [],
+      "keywords": [
+        "pagekey",
+        "troubleshooting",
+        "the",
+        "route",
+        "already",
+        "exists"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#a-title-or-navigation-call-fails",
+      "guide": "Troubleshooting",
+      "title": "A title or navigation call fails",
+      "url": "troubleshooting.html#a-title-or-navigation-call-fails",
+      "description": "Call useRoute() inside a layout or page. Central UI is outside the router. A dynamic title overrides the registered title. Clear it with setPageTitle(undefined).",
+      "symbols": [],
+      "keywords": [
+        "useroute",
+        "troubleshooting",
+        "title",
+        "or",
+        "navigation",
+        "call",
+        "fails"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#a-configuration-field-has-no-autocomplete",
+      "guide": "Troubleshooting",
+      "title": "A configuration field has no autocomplete",
+      "url": "troubleshooting.html#a-configuration-field-has-no-autocomplete",
+      "description": "Check which type owns it. MConfig contains the framework fields. Additional fields need explicit typing at the point of use. See application configuration and typed static data.",
+      "symbols": [],
+      "keywords": [
+        "troubleshooting",
+        "configuration",
+        "field",
+        "has",
+        "no",
+        "autocomplete"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#the-api-receives-the-wrong-url-or-body",
+      "guide": "Troubleshooting",
+      "title": "The API receives the wrong URL or body",
+      "url": "troubleshooting.html#the-api-receives-the-wrong-url-or-body",
+      "description": "Look at the network request. If the app base is /api, passing /api/students can duplicate the prefix. Use params for the query and one of json, data or text for a body. A 204 response may have no body. See HTTP requests.",
+      "symbols": [],
+      "keywords": [
+        "troubleshooting",
+        "the",
+        "api",
+        "receives",
+        "wrong",
+        "url",
+        "or",
+        "body"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#the-loading-indicator-never-appears",
+      "guide": "Troubleshooting",
+      "title": "The loading indicator never appears",
+      "url": "troubleshooting.html#the-loading-indicator-never-appears",
+      "description": "Check that the adapter returns a central component subscribed to loadingCount. Requests with showLoader: false skip that counter. The suspense fallback handles lazy components separately.",
+      "symbols": [],
+      "keywords": [
+        "loadingcount",
+        "troubleshooting",
+        "the",
+        "loading",
+        "indicator",
+        "never",
+        "appears"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#a-download-shows-json",
+      "guide": "Troubleshooting",
+      "title": "A download shows JSON",
+      "url": "troubleshooting.html#a-download-shows-json",
+      "description": "Inspect the response status and the attachment header. A JSON error response is useful data for the caller. The default client only starts a file save for an attachment. See file responses.",
+      "symbols": [],
+      "keywords": [
+        "troubleshooting",
+        "download",
+        "shows",
+        "json"
+      ],
+      "examples": []
+    },
+    {
+      "id": "troubleshooting.html#a-translation-shows-its-key",
+      "guide": "Troubleshooting",
+      "title": "A translation shows its key",
+      "url": "troubleshooting.html#a-translation-shows-its-key",
+      "description": "Check that the module runs registerTranslation(), the selected language has that key and the component calls useI18n(). Inspect the lng query parameter when a reload restores an unexpected language.",
+      "symbols": [],
+      "keywords": [
+        "registertranslation",
+        "usei18n",
+        "troubleshooting",
+        "translation",
+        "shows",
+        "its",
+        "key"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-basics.html",
+      "guide": "Buttons and indicators",
+      "title": "Buttons and indicators",
+      "url": "ui-basics.html",
+      "description": "Use ButtonGroup to arrange actions. Use Badge for status and Loader to indicate pending work.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "buttons",
+        "and",
+        "indicators"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-basics.html#buttongroup",
+      "guide": "Buttons and indicators",
+      "title": "ButtonGroup",
+      "url": "ui-basics.html#buttongroup",
+      "description": "Group related actions. Set orientation to vertical to stack them.",
+      "symbols": [
+        "ButtonGroup",
+        "Button"
+      ],
+      "keywords": [
+        "buttons",
+        "and",
+        "indicators",
+        "buttongroup",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { ButtonGroup, Button } from \"mfront-ui\"\n\nexport function ButtonGroupExample() {\n    return (\n        <ButtonGroup>\n            <Button variant=\"outline\">Back</Button>\n            <Button>Continue</Button>\n        </ButtonGroup>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-basics.html#badge",
+      "guide": "Buttons and indicators",
+      "title": "Badge",
+      "url": "ui-basics.html#badge",
+      "description": "Use a short text label for each status so color is never the only signal.",
+      "symbols": [
+        "Badge"
+      ],
+      "keywords": [
+        "buttons",
+        "and",
+        "indicators",
+        "badge"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Badge } from \"mfront-ui\"\n\nexport function BadgeExample() {\n    return (\n        <div className=\"flex flex-wrap gap-2\">\n            <Badge>New</Badge>\n            <Badge variant=\"success\">Paid</Badge>\n            <Badge variant=\"warning\">Pending</Badge>\n            <Badge variant=\"danger\">Overdue</Badge>\n            <Badge variant=\"outline\">Draft</Badge>\n        </div>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-basics.html#separator",
+      "guide": "Buttons and indicators",
+      "title": "Separator",
+      "url": "ui-basics.html#separator",
+      "description": "Divide related sections. Give a vertical separator a parent with a defined height.",
+      "symbols": [
+        "Separator"
+      ],
+      "keywords": [
+        "buttons",
+        "and",
+        "indicators",
+        "separator"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Separator } from \"mfront-ui\"\n\nexport function SeparatorExample() {\n    return (\n        <div className=\"grid gap-3\">\n            <strong>Order summary</strong>\n            <Separator />\n            <span>Total: $48</span>\n        </div>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-basics.html#loader",
+      "guide": "Buttons and indicators",
+      "title": "Loader",
+      "url": "ui-basics.html#loader",
+      "description": "Show progress during a pending operation. Provide a text status for assistive technology.",
+      "symbols": [
+        "Loader"
+      ],
+      "keywords": [
+        "buttons",
+        "and",
+        "indicators",
+        "loader"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Loader } from \"mfront-ui\"\n\nexport function LoaderExample() {\n    return (\n        <div role=\"status\" className=\"flex items-center gap-3\">\n            <Loader size=\"sm\" /> Loading records…\n        </div>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-choices.html",
+      "guide": "Selection fields",
+      "title": "Selection fields",
+      "url": "ui-choices.html",
+      "description": "Choose CheckField for a binary option, RadioButtonField for visible alternatives, or SelectField for a longer list.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "selection",
+        "fields"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-choices.html#checkfield",
+      "guide": "Selection fields",
+      "title": "CheckField",
+      "url": "ui-choices.html#checkfield",
+      "description": "Use a checkbox for an independent choice or a switch for a setting.",
+      "symbols": [
+        "CheckField"
+      ],
+      "keywords": [
+        "selection",
+        "fields",
+        "checkfield"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { CheckField } from \"mfront-ui\"\n\nexport function CheckFieldExample() {\n    return (\n        <div className=\"grid gap-4\">\n            <CheckField name=\"receipt\" label=\"Email a receipt\" type=\"checkbox\" />\n            <CheckField name=\"reminder\" label=\"Enable reminders\" type=\"switch\" />\n        </div>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-choices.html#radiobuttonfield",
+      "guide": "Selection fields",
+      "title": "RadioButtonField",
+      "url": "ui-choices.html#radiobuttonfield",
+      "description": "Give each option a distinct value. Select one delivery method at a time.",
+      "symbols": [
+        "RadioButtonField"
+      ],
+      "keywords": [
+        "selection",
+        "fields",
+        "radiobuttonfield"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { RadioButtonField } from \"mfront-ui\"\n\nexport function RadioButtonFieldExample() {\n    return (\n        <RadioButtonField name=\"delivery\" label=\"Delivery\" variant=\"segmented\" options={[\n            { label: \"Standard\", value: \"standard\" },\n            { label: \"Express\", value: \"express\" },\n        ]} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-choices.html#selectfield",
+      "guide": "Selection fields",
+      "title": "SelectField",
+      "url": "ui-choices.html#selectfield",
+      "description": "Map option properties with labelKey and valueKey. Add multiple to allow several choices.",
+      "symbols": [
+        "SelectField"
+      ],
+      "keywords": [
+        "selection",
+        "fields",
+        "selectfield"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { SelectField } from \"mfront-ui\"\n\nexport function SelectFieldExample() {\n    return (\n        <SelectField name=\"city\" label=\"City\" labelKey=\"name\" valueKey=\"id\" options={[\n            { id: \"dac\", name: \"Dhaka\" },\n            { id: \"syl\", name: \"Sylhet\" },\n        ]} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-dates.html",
+      "guide": "Calendar and date entry",
+      "title": "Calendar and date entry",
+      "url": "ui-dates.html",
+      "description": "Use Calendar for an inline date picker and DateTimeField for an input that opens a picker.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "calendar",
+        "and",
+        "date",
+        "entry"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-dates.html#calendar",
+      "guide": "Calendar and date entry",
+      "title": "Calendar",
+      "url": "ui-dates.html#calendar",
+      "description": "Keep the selected date in component state. In single mode, clearing a date returns undefined.",
+      "symbols": [
+        "Calendar"
+      ],
+      "keywords": [
+        "calendar",
+        "and",
+        "date",
+        "entry"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { Calendar } from \"mfront-ui\"\n\nexport function CalendarExample() {\n    const [date, setDate] = React.useState<Date | undefined>()\n\n    return (\n        <Calendar selectionMode=\"single\" selected={date} onSelect={value => setDate(value instanceof Date ? value : undefined)} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-dates.html#datetimefield",
+      "guide": "Calendar and date entry",
+      "title": "DateTimeField",
+      "url": "ui-dates.html#datetimefield",
+      "description": "Use dateInputType to choose single or range selection. Enable showTimePicker when the time is relevant.",
+      "symbols": [
+        "DateTimeField"
+      ],
+      "keywords": [
+        "calendar",
+        "and",
+        "date",
+        "entry",
+        "datetimefield"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { DateTimeField } from \"mfront-ui\"\n\nexport function DateTimeFieldExample() {\n    return (\n        <DateTimeField name=\"appointment\" label=\"Appointment\" dateInputType=\"single\" showTimePicker />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-fields.html",
+      "guide": "Inputs and field groups",
+      "title": "Inputs and field groups",
+      "url": "ui-fields.html",
+      "description": "Use Input or Textarea for a native control, InputField for a labeled control, and FieldGenerator to render a registered form.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "inputs",
+        "and",
+        "field",
+        "groups"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-fields.html#input",
+      "guide": "Inputs and field groups",
+      "title": "Input",
+      "url": "ui-fields.html#input",
+      "description": "Use a native input type and a name. Pair the input with a label.",
+      "symbols": [
+        "Input"
+      ],
+      "keywords": [
+        "inputs",
+        "and",
+        "field",
+        "groups",
+        "input"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Input } from \"mfront-ui\"\n\nexport function InputExample() {\n    return (\n        <label>Search courses<Input name=\"course\" type=\"search\" placeholder=\"Course title\" /></label>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-fields.html#textarea",
+      "guide": "Inputs and field groups",
+      "title": "Textarea",
+      "url": "ui-fields.html#textarea",
+      "description": "Use a named multiline field for notes. Set rows to choose its initial height.",
+      "symbols": [
+        "Textarea"
+      ],
+      "keywords": [
+        "inputs",
+        "and",
+        "field",
+        "groups",
+        "textarea"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Textarea } from \"mfront-ui\"\n\nexport function TextareaExample() {\n    return (\n        <label>Notes<Textarea name=\"notes\" rows={4} placeholder=\"Add a note\" /></label>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-fields.html#inputframe",
+      "guide": "Inputs and field groups",
+      "title": "InputFrame",
+      "url": "ui-fields.html#inputframe",
+      "description": "The element callback receives the label ID. Pass it to the field so clicking the label focuses it.",
+      "symbols": [
+        "InputFrame",
+        "Input"
+      ],
+      "keywords": [
+        "inputs",
+        "and",
+        "field",
+        "groups",
+        "inputframe",
+        "input"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { InputFrame, Input } from \"mfront-ui\"\n\nexport function InputFrameExample() {\n    return (\n        <InputFrame label=\"Reference\" hintsText=\"Use the code on your receipt.\" element={id => <Input id={id} name=\"reference\" type=\"text\" />} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-fields.html#inputfield",
+      "guide": "Inputs and field groups",
+      "title": "InputField",
+      "url": "ui-fields.html#inputfield",
+      "description": "Combine a label, field and hint. Set isError and errorText to display validation feedback.",
+      "symbols": [
+        "InputField"
+      ],
+      "keywords": [
+        "inputs",
+        "and",
+        "field",
+        "groups",
+        "inputfield"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { InputField } from \"mfront-ui\"\n\nexport function InputFieldExample() {\n    return (\n        <InputField name=\"email\" type=\"email\" label=\"Email\" required hintsText=\"Use your work address.\" placeholder=\"name@example.org\" />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-fields.html#fieldgroup",
+      "guide": "Inputs and field groups",
+      "title": "FieldGroup",
+      "url": "ui-fields.html#fieldgroup",
+      "description": "Attach units or other content to an input using startItems and endItems.",
+      "symbols": [
+        "FieldGroup"
+      ],
+      "keywords": [
+        "inputs",
+        "and",
+        "field",
+        "groups",
+        "fieldgroup"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { FieldGroup } from \"mfront-ui\"\n\nexport function FieldGroupExample() {\n    return (\n        <FieldGroup name=\"price\" label=\"Price\" type=\"text\" startItems={[{ itemType: \"text\", content: \"$\" }]} endItems={[{ itemType: \"text\", content: \"USD\" }]} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-fields.html#fieldgenerator",
+      "guide": "Inputs and field groups",
+      "title": "FieldGenerator",
+      "url": "ui-fields.html#fieldgenerator",
+      "description": "Register named fields on a single engine. Call getFieldValues when the user submits the form.",
+      "symbols": [
+        "FieldGenerator",
+        "useFieldEngine",
+        "Button"
+      ],
+      "keywords": [
+        "inputs",
+        "and",
+        "field",
+        "groups",
+        "fieldgenerator",
+        "usefieldengine",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { FieldGenerator, useFieldEngine, Button } from \"mfront-ui\"\n\nexport function FieldGeneratorExample() {\n    const engine = useFieldEngine()\n    const [result, setResult] = React.useState(\"\")\n    engine.registerFields(spec => spec.text({ name: \"name\", label: \"Name\" }).email({ name: \"email\", label: \"Email\" }))\n\n    return (\n        <form className=\"grid gap-4\" onSubmit={event => {\n            event.preventDefault()\n            setResult(JSON.stringify(engine.getFieldValues()))\n        }}>\n            <FieldGenerator engine={engine} cols={1} gap={3} />\n            <Button type=\"submit\">Read values</Button>\n            <output>{result}</output>\n        </form>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-files.html",
+      "guide": "File selection and camera",
+      "title": "File selection and camera",
+      "url": "ui-files.html",
+      "description": "Use FileField to select existing files. Camera captures a new photo. Both examples keep the data local.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "file",
+        "selection",
+        "and",
+        "camera"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-files.html#filefield",
+      "guide": "File selection and camera",
+      "title": "FileField",
+      "url": "ui-files.html#filefield",
+      "description": "Choose a local file or drop one on the field. The size limit is in bytes. Selecting a file does not upload it.",
+      "symbols": [
+        "FileField"
+      ],
+      "keywords": [
+        "file",
+        "selection",
+        "and",
+        "camera",
+        "filefield"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { FileField } from \"mfront-ui\"\n\nexport function FileFieldExample() {\n    return (\n        <FileField name=\"attachment\" label=\"Attachment\" maxSize={5242880} maxFiles={1} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-files.html#camera",
+      "guide": "File selection and camera",
+      "title": "Camera",
+      "url": "ui-files.html#camera",
+      "description": "Start the camera only after a user action. A secure context and browser permission are required. The example displays the captured file name locally and never uploads the picture.",
+      "symbols": [
+        "Camera",
+        "Button"
+      ],
+      "keywords": [
+        "file",
+        "selection",
+        "and",
+        "camera",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { Camera, Button } from \"mfront-ui\"\n\nexport function CameraExample() {\n    const [active, setActive] = React.useState(false)\n    const [fileName, setFileName] = React.useState(\"\")\n\n    return (\n        <div>\n            <Button onClick={() => setActive(!active)}>{active ? \"Close camera\" : \"Open camera\"}</Button>\n            {active && <Camera autoStart onCancel={() => setActive(false)} onCapture={file => {\n                setFileName(file.name)\n                setActive(false)\n            }} />}\n            <output>{fileName}</output>\n        </div>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-layout.html",
+      "guide": "Cards, items and layout",
+      "title": "Cards, items and layout",
+      "url": "ui-layout.html",
+      "description": "Compose content from small parts. The examples show which child components belong together.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "cards",
+        "items",
+        "and",
+        "layout"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-layout.html#card",
+      "guide": "Cards, items and layout",
+      "title": "Card",
+      "url": "ui-layout.html#card",
+      "description": "Compose a header, content and footer. Use CardAction for a status or trailing control.",
+      "symbols": [
+        "Card",
+        "CardHeader",
+        "CardTitle",
+        "CardSubTitle",
+        "CardAction",
+        "CardBody",
+        "CardFooter",
+        "Badge",
+        "Button"
+      ],
+      "keywords": [
+        "cards",
+        "items",
+        "and",
+        "layout",
+        "card",
+        "cardheader",
+        "cardtitle",
+        "cardsubtitle",
+        "cardaction",
+        "cardbody",
+        "cardfooter",
+        "badge",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { Card, CardHeader, CardTitle, CardSubTitle, CardAction, CardBody, CardFooter, Badge, Button } from \"mfront-ui\"\n\nexport function CardExample() {\n    const [joined, setJoined] = React.useState(false)\n\n    return (\n        <Card>\n            <CardHeader>\n                <CardTitle>Design systems</CardTitle>\n                <CardSubTitle>Workshop · 45 minutes</CardSubTitle>\n                <CardAction><Badge>Open</Badge></CardAction>\n            </CardHeader>\n            <CardBody>Learn how shared theme colors work.</CardBody>\n            <CardFooter><Button onClick={() => setJoined(true)} disabled={joined}>{joined ? \"Joined\" : \"Join workshop\"}</Button></CardFooter>\n        </Card>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-layout.html#item",
+      "guide": "Cards, items and layout",
+      "title": "Item",
+      "url": "ui-layout.html#item",
+      "description": "Use an item for one row of information. Keep the title and secondary text inside ItemBody.",
+      "symbols": [
+        "Item",
+        "ItemMedia",
+        "ItemBody",
+        "ItemTitle",
+        "ItemSubTitle",
+        "ItemAction",
+        "Badge"
+      ],
+      "keywords": [
+        "cards",
+        "items",
+        "and",
+        "layout",
+        "item",
+        "itemmedia",
+        "itembody",
+        "itemtitle",
+        "itemsubtitle",
+        "itemaction",
+        "badge"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Item, ItemMedia, ItemBody, ItemTitle, ItemSubTitle, ItemAction, Badge } from \"mfront-ui\"\n\nexport function ItemExample() {\n    return (\n        <Item>\n            <ItemMedia>01</ItemMedia>\n            <ItemBody>\n                <ItemTitle>Quarterly report</ItemTitle>\n                <ItemSubTitle>Updated today</ItemSubTitle>\n            </ItemBody>\n            <ItemAction><Badge variant=\"success\">Ready</Badge></ItemAction>\n        </Item>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-layout.html#grid",
+      "guide": "Cards, items and layout",
+      "title": "Grid",
+      "url": "ui-layout.html#grid",
+      "description": "Set the column count on Grid. Each GridItem can span one or more columns.",
+      "symbols": [
+        "Grid",
+        "GridItem"
+      ],
+      "keywords": [
+        "cards",
+        "items",
+        "and",
+        "layout",
+        "grid",
+        "griditem"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Grid, GridItem } from \"mfront-ui\"\n\nexport function GridExample() {\n    return (\n        <Grid cols={3} gap={3}>\n            <GridItem colSpan={2} className=\"rounded-lg bg-secondary p-4 text-secondary-foreground\">Overview</GridItem>\n            <GridItem className=\"rounded-lg bg-primary p-4 text-primary-foreground\">Total</GridItem>\n            <GridItem colSpan=\"full\" className=\"rounded-lg bg-muted p-4\">Details</GridItem>\n        </Grid>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-layout.html#image",
+      "guide": "Cards, items and layout",
+      "title": "Image",
+      "url": "ui-layout.html#image",
+      "description": "Supply alternative text and choose a shape or avatar size. Use fallbackSrc for a replacement URL.",
+      "symbols": [
+        "Image"
+      ],
+      "keywords": [
+        "cards",
+        "items",
+        "and",
+        "layout",
+        "image"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Image } from \"mfront-ui\"\n\nexport function ImageExample() {\n    const image = \"data:image/svg+xml,\" + encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\"><rect width=\"160\" height=\"160\" fill=\"#c0eee0\"/><circle cx=\"115\" cy=\"42\" r=\"18\" fill=\"#fdce6e\"/><path d=\"M0 145L55 40L110 145Z\" fill=\"#125751\"/><path d=\"M40 145L116 75L160 145Z\" fill=\"#359981\"/></svg>')\n\n    return (\n        <Image src={image} alt=\"Teal mountain illustration\" shape=\"rounded\" thumb=\"card\" />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-navigation.html",
+      "guide": "Sidebar, tabs and accordion",
+      "title": "Sidebar, tabs and accordion",
+      "url": "ui-navigation.html",
+      "description": "Sidebar operates inside an application route. Tabs switch visible content and accordion panels expand in place.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "sidebar",
+        "tabs",
+        "and",
+        "accordion"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-navigation.html#sidebar",
+      "guide": "Sidebar, tabs and accordion",
+      "title": "Sidebar",
+      "url": "ui-navigation.html#sidebar",
+      "description": "Place the sidebar and its content under the same provider inside an MFront route. Use a unique stateStoreName to keep each sidebar’s saved state separate.",
+      "symbols": [
+        "SidebarProvider",
+        "Sidebar",
+        "SidebarContent",
+        "SidebarToggler"
+      ],
+      "keywords": [
+        "sidebar",
+        "tabs",
+        "and",
+        "accordion",
+        "sidebarprovider",
+        "sidebarcontent",
+        "sidebartoggler"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { SidebarProvider, Sidebar, SidebarContent, SidebarToggler } from \"mfront-ui\"\n\nexport function SidebarExample() {\n    const [page, setPage] = React.useState(\"Overview\")\n\n    return (\n        <SidebarProvider stateStoreName=\"example-course-sidebar\">\n            <Sidebar header={<strong>Courses</strong>} menu={[{ single: [\n                { menuContent: \"Overview\", action: () => setPage(\"Overview\") },\n                { menuContent: \"Schedule\", action: () => setPage(\"Schedule\") },\n            ] }]} />\n            <SidebarContent className=\"p-6\">\n                <SidebarToggler aria-label=\"Toggle sidebar\" />\n                <h2>{page}</h2>\n            </SidebarContent>\n        </SidebarProvider>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-navigation.html#tab",
+      "guide": "Sidebar, tabs and accordion",
+      "title": "Tab",
+      "url": "ui-navigation.html#tab",
+      "description": "Use a unique tabId per panel. Match defaultTabId to the initially selected panel.",
+      "symbols": [
+        "Tab"
+      ],
+      "keywords": [
+        "sidebar",
+        "tabs",
+        "and",
+        "accordion",
+        "tab"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Tab } from \"mfront-ui\"\n\nexport function TabExample() {\n    return (\n        <Tab defaultTabId=\"details\" items={[\n            { tabId: \"details\", labelContent: \"Details\", component: \"Order #1024\" },\n            { tabId: \"delivery\", labelContent: \"Delivery\", component: \"Delivery in two days.\" },\n        ]} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-navigation.html#accordion",
+      "guide": "Sidebar, tabs and accordion",
+      "title": "Accordion",
+      "url": "ui-navigation.html#accordion",
+      "description": "Give each panel a stable accordionId. Set defaultAccordionId to open one panel on first render.",
+      "symbols": [
+        "Accordion"
+      ],
+      "keywords": [
+        "sidebar",
+        "tabs",
+        "and",
+        "accordion"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Accordion } from \"mfront-ui\"\n\nexport function AccordionExample() {\n    return (\n        <Accordion defaultAccordionId=\"hours\" items={[\n            { accordionId: \"hours\", labelContent: \"Opening hours\", component: \"Monday to Friday, 9 am to 5 pm.\" },\n            { accordionId: \"visit\", labelContent: \"Plan a visit\", component: \"Please book a time in advance.\" },\n        ]} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-overlays.html",
+      "guide": "Menus, dialogs and toasts",
+      "title": "Menus, dialogs and toasts",
+      "url": "ui-overlays.html",
+      "description": "Use Dropdown for actions, Popover for contextual content and Dialog for a focused task. ToastBox displays brief feedback.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "menus",
+        "dialogs",
+        "and",
+        "toasts"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-overlays.html#dropdown",
+      "guide": "Menus, dialogs and toasts",
+      "title": "Dropdown",
+      "url": "ui-overlays.html#dropdown",
+      "description": "Set a trigger and an action on each menu item. Use the returned choice to update the page.",
+      "symbols": [
+        "Dropdown",
+        "Button"
+      ],
+      "keywords": [
+        "menus",
+        "dialogs",
+        "and",
+        "toasts",
+        "dropdown",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { Dropdown, Button } from \"mfront-ui\"\n\nexport function DropdownExample() {\n    const [choice, setChoice] = React.useState(\"Choose an action\")\n\n    return (\n        <div className=\"grid gap-3\">\n            <Dropdown trigger={<Button>Actions</Button>} items={[\n                { nameContent: \"Edit\", action: () => setChoice(\"Edit\") },\n                { nameContent: \"Archive\", action: () => setChoice(\"Archive\") },\n            ]} />\n            <output>{choice}</output>\n        </div>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-overlays.html#popover",
+      "guide": "Menus, dialogs and toasts",
+      "title": "Popover",
+      "url": "ui-overlays.html#popover",
+      "description": "Anchor a short explanation to the control that opens it.",
+      "symbols": [
+        "Popover",
+        "Button"
+      ],
+      "keywords": [
+        "menus",
+        "dialogs",
+        "and",
+        "toasts",
+        "popover",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Popover, Button } from \"mfront-ui\"\n\nexport function PopoverExample() {\n    return (\n        <Popover trigger={<Button variant=\"outline\">Delivery details</Button>} title=\"Standard delivery\" body=\"Orders leave the warehouse every weekday.\" />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-overlays.html#dialog",
+      "guide": "Menus, dialogs and toasts",
+      "title": "Dialog",
+      "url": "ui-overlays.html#dialog",
+      "description": "Control visibility with open and onOpenChange. Use a title and description to explain the action.",
+      "symbols": [
+        "Dialog",
+        "DialogBody",
+        "DialogHeader",
+        "DialogTitle",
+        "DialogSubTitle",
+        "DialogFooter",
+        "Button"
+      ],
+      "keywords": [
+        "menus",
+        "dialogs",
+        "and",
+        "toasts",
+        "dialog",
+        "dialogbody",
+        "dialogheader",
+        "dialogtitle",
+        "dialogsubtitle",
+        "dialogfooter",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { Dialog, DialogBody, DialogHeader, DialogTitle, DialogSubTitle, DialogFooter, Button } from \"mfront-ui\"\n\nexport function DialogExample() {\n    const [open, setOpen] = React.useState(false)\n\n    return (\n        <>\n            <Button onClick={() => setOpen(true)}>Review order</Button>\n            <Dialog open={open} onOpenChange={setOpen}>\n                <DialogBody>\n                    <DialogHeader>\n                        <DialogTitle>Review order</DialogTitle>\n                        <DialogSubTitle>Two items are ready.</DialogSubTitle>\n                    </DialogHeader>\n                    <p>Total: $48</p>\n                    <DialogFooter><Button onClick={() => setOpen(false)}>Done</Button></DialogFooter>\n                </DialogBody>\n            </Dialog>\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-overlays.html#dialoggenerator",
+      "guide": "Menus, dialogs and toasts",
+      "title": "DialogGenerator",
+      "url": "ui-overlays.html#dialoggenerator",
+      "description": "Keep one dialog engine per dialog. Use its open and close methods to control the generated layout.",
+      "symbols": [
+        "DialogGenerator",
+        "useDialogEngine",
+        "Button"
+      ],
+      "keywords": [
+        "menus",
+        "dialogs",
+        "and",
+        "toasts",
+        "dialoggenerator",
+        "usedialogengine",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { DialogGenerator, useDialogEngine, Button } from \"mfront-ui\"\n\nexport function DialogGeneratorExample() {\n    const engine = useDialogEngine()\n\n    return (\n        <>\n            <Button onClick={() => engine.open()}>Show receipt</Button>\n            <DialogGenerator engine={engine} title=\"Receipt\" subTitle=\"Order #1024\" body={<p>Paid in full.</p>} footer={<Button onClick={() => engine.close()}>Close</Button>} />\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-overlays.html#toastbox",
+      "guide": "Menus, dialogs and toasts",
+      "title": "ToastBox",
+      "url": "ui-overlays.html#toastbox",
+      "description": "Mount one ToastBox in the application’s central UI. The registered toast action handles calls from pages and services. The example mounts its own box for isolation.",
+      "symbols": [
+        "ToastBox",
+        "toast",
+        "Button"
+      ],
+      "keywords": [
+        "menus",
+        "dialogs",
+        "and",
+        "toasts",
+        "toastbox",
+        "toast",
+        "button"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { ToastBox, toast, Button } from \"mfront-ui\"\n\nexport function ToastBoxExample() {\n    return (\n        <>\n            <ToastBox position=\"topRight\" />\n            <Button onClick={() => toast({ type: \"success\", message: \"Changes saved\" })}>Save changes</Button>\n        </>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-tables.html",
+      "guide": "Tables and pagination",
+      "title": "Tables and pagination",
+      "url": "ui-tables.html",
+      "description": "Write table markup directly or define columns with a table engine. Pagination reports page changes to your application.\nIn Storybook, open Open Source → Components and choose a component below. These examples use the public exports from mfront-ui inside an application with a registered UI adapter.",
+      "symbols": [],
+      "keywords": [
+        "tables",
+        "and",
+        "pagination"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui-tables.html#table",
+      "guide": "Tables and pagination",
+      "title": "Table",
+      "url": "ui-tables.html#table",
+      "description": "Compose a table with a header, body and totals. Use a header cell to describe each column.",
+      "symbols": [
+        "Table",
+        "THead",
+        "TFoot",
+        "TBody",
+        "TR",
+        "TH",
+        "TD"
+      ],
+      "keywords": [
+        "tables",
+        "and",
+        "pagination",
+        "table",
+        "thead",
+        "tfoot",
+        "tbody",
+        "tr",
+        "th",
+        "td"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { Table, THead, TFoot, TBody, TR, TH, TD } from \"mfront-ui\"\n\nexport function TableExample() {\n    return (\n        <Table>\n            <THead><TR><TH>Item</TH><TH>Quantity</TH></TR></THead>\n            <TBody>\n                <TR><TD>Notebook</TD><TD>2</TD></TR>\n                <TR><TD>Pen</TD><TD>3</TD></TR>\n            </TBody>\n            <TFoot><TR><TD>Total</TD><TD>5</TD></TR></TFoot>\n        </Table>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-tables.html#tablegenerator",
+      "guide": "Tables and pagination",
+      "title": "TableGenerator",
+      "url": "ui-tables.html#tablegenerator",
+      "description": "Register columns once and pass rows to loadData. Match each column name to a property on the row.",
+      "symbols": [
+        "TableGenerator",
+        "useTableEngine"
+      ],
+      "keywords": [
+        "tables",
+        "and",
+        "pagination",
+        "tablegenerator",
+        "usetableengine"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { TableGenerator, useTableEngine } from \"mfront-ui\"\n\nexport function TableGeneratorExample() {\n    const engine = useTableEngine()\n    engine.registerColumns(() => [\n        { name: \"course\", label: \"Course\" },\n        { name: \"seats\", label: \"Seats\" },\n    ])\n    React.useEffect(() => {\n        engine.loadData([{ course: \"Design\", seats: 12 }, { course: \"History\", seats: 8 }])\n    }, [])\n\n    return (\n        <TableGenerator engine={engine} />\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui-tables.html#pagination",
+      "guide": "Tables and pagination",
+      "title": "Pagination",
+      "url": "ui-tables.html#pagination",
+      "description": "Keep currentPage and itemPerPage in state. Reset the page when the number of rows changes.",
+      "symbols": [
+        "Pagination"
+      ],
+      "keywords": [
+        "tables",
+        "and",
+        "pagination"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import * as React from \"react\"\nimport { Pagination } from \"mfront-ui\"\n\nexport function PaginationExample() {\n    const [page, setPage] = React.useState(1)\n    const [limit, setLimit] = React.useState(25)\n\n    return (\n        <div className=\"grid gap-3\">\n            <output>Page {page} · {limit} rows per page</output>\n            <Pagination totalPage={Math.ceil(240 / limit)} currentPage={page} itemPerPage={limit}\n                onChangePagination={setPage} onChangeItemPerPage={value => {\n                    setLimit(value)\n                    setPage(1)\n                }} />\n        </div>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui.html",
+      "guide": "Use a UI adapter",
+      "title": "Use a UI adapter",
+      "url": "ui.html",
+      "description": "Use native HTML directly or supply an application-specific implementation. Import useUI and UIAdapterData from mfront-ui. Applications importing these names should declare that package directly.",
+      "symbols": [],
+      "keywords": [
+        "useui",
+        "uiadapterdata",
+        "use",
+        "ui",
+        "adapter"
+      ],
+      "examples": []
+    },
+    {
+      "id": "ui.html#use-the-tailwind-components",
+      "guide": "Use a UI adapter",
+      "title": "Use the Tailwind components",
+      "url": "ui.html#use-the-tailwind-components",
+      "description": "Register the implementation once in the application adapter. Use the component names from mfront-ui in views. The framework reads the adapter at boot. Mount one toast container for notifications across pages.\nImport mfront-ui-tailwind/style in the application stylesheet and define light and dark CSS variables there. The Storybook preview stylesheet supplies a working example. Components use the provider mounted by MFront. A missing component registration displays the component name followed by “not implemented”.",
+      "symbols": [
+        "MAdapter",
+        "ToastBox",
+        "TailwindUIImplementation"
+      ],
+      "keywords": [
+        "use",
+        "ui",
+        "adapter",
+        "the",
+        "tailwind",
+        "components",
+        "madapter",
+        "toastbox",
+        "tailwinduiimplementation"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MAdapter } from \"mfront\"\nimport { ToastBox } from \"mfront-ui\"\nimport { TailwindUIImplementation } from \"mfront-ui-tailwind\"\n\nexport default class AppAdapter extends MAdapter {\n    override setCentralUI() { return <ToastBox /> }\n    override setSuspense() { return null }\n    override setUIAdapter() { return TailwindUIImplementation }\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui.html#register-a-component-and-an-action",
+      "guide": "Use a UI adapter",
+      "title": "Register a component and an action",
+      "url": "ui.html#register-a-component-and-an-action",
+      "description": "This complete app-adapter.tsx example registers a custom badge and a simple message action. Replace the alert with your own notification system when ready.",
+      "symbols": [
+        "MAdapter",
+        "UIAdapterData"
+      ],
+      "keywords": [
+        "use",
+        "ui",
+        "adapter",
+        "register",
+        "component",
+        "and",
+        "an",
+        "action",
+        "madapter",
+        "uiadapterdata"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { MAdapter } from \"mfront\"\nimport type { UIAdapterData } from \"mfront-ui\"\n\nfunction SampleBadge() {\n    return <strong>Sample data</strong>\n}\n\nexport default class AppAdapter extends MAdapter {\n    override setCentralUI() { return null }\n    override setSuspense() { return null }\n\n    override setUIAdapter(): UIAdapterData {\n        return {\n            customComponent: { sampleBadge: SampleBadge },\n            action: {\n                toastAction: props => window.alert(props.message),\n            },\n            customAction: {\n                printPage: () => window.print(),\n            },\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui.html#consume-the-adapter-inside-a-page",
+      "guide": "Use a UI adapter",
+      "title": "Consume the adapter inside a page",
+      "url": "ui.html#consume-the-adapter-inside-a-page",
+      "description": "Each group is optional. component and action expose framework contracts. customComponent and customAction contain project names. A contract alone does not render anything. Decide whether missing functionality should hide a control or use native HTML.",
+      "symbols": [
+        "useUI"
+      ],
+      "keywords": [
+        "customcomponent",
+        "customaction",
+        "use",
+        "ui",
+        "adapter",
+        "consume",
+        "the",
+        "inside",
+        "page",
+        "useui"
+      ],
+      "examples": [
+        {
+          "language": "tsx",
+          "code": "import { useUI } from \"mfront-ui\"\n\nexport function Toolbar() {\n    const ui = useUI()\n    const Badge = ui.customComponent?.sampleBadge\n\n    return (\n        <header>\n            {Badge && <Badge />}\n            <button onClick={() => ui.action?.toastAction?.({ type: \"info\", message: \"Preview\" })}>\n                Show message\n            </button>\n            <button onClick={() => ui.customAction?.printPage?.()}>Print</button>\n        </header>\n    )\n}"
+        }
+      ]
+    },
+    {
+      "id": "ui.html#read-registered-actions-from-a-service",
+      "guide": "Use a UI adapter",
+      "title": "Read registered actions from a service",
+      "url": "ui.html#read-registered-actions-from-a-service",
+      "description": "Boot copies the standard actions into application state. Custom entries stay available through useUI(). For a missing-provider error, ensure that the page is rendered through MFront.boot.",
+      "symbols": [
+        "useAppContext",
+        "useAppContext.get"
+      ],
+      "keywords": [
+        "useui",
+        "use",
+        "ui",
+        "adapter",
+        "read",
+        "registered",
+        "actions",
+        "from",
+        "service",
+        "useappcontext",
+        "get"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { useAppContext } from \"mfront\"\n\nexport function showSaved() {\n    useAppContext.get().uiAction?.toastAction?.({\n        type: \"success\",\n        message: \"Student saved\",\n    })\n}"
+        }
+      ]
+    },
+    {
+      "id": "walkthrough.html",
+      "guide": "Explore the starter",
+      "title": "Explore the starter",
+      "url": "walkthrough.html",
+      "description": "The optional base-explore workspace package provides a small set of interactive examples. It runs inside the starter. Its pages are separate from this documentation site.",
+      "symbols": [],
+      "keywords": [
+        "explore",
+        "the",
+        "starter"
+      ],
+      "examples": []
+    },
+    {
+      "id": "walkthrough.html#register-the-example-package",
+      "guide": "Explore the starter",
+      "title": "Register the example package",
+      "url": "walkthrough.html#register-the-example-package",
+      "description": "If your checkout already registers BaseExploreModule, skip this step. In a workspace containing the package, declare \"base-explore\": \"workspace:*\" in the starter dependencies and install from the workspace root. Add the import and registration to the existing route class.\nKeep your existing home route alongside the registration. The example module only registers paths under /explore.",
+      "symbols": [
+        "MRoute",
+        "UIPlatform"
+      ],
+      "keywords": [
+        "baseexploremodule",
+        "explore",
+        "the",
+        "starter",
+        "register",
+        "example",
+        "package",
+        "mroute",
+        "uiplatform"
+      ],
+      "examples": [
+        {
+          "language": "ts",
+          "code": "import { BaseExploreModule } from \"base-explore\"\nimport { MRoute, type UIPlatform } from \"mfront\"\n\nexport default class AppRoute extends MRoute {\n    override registerRoute(route: MRoute, platform: UIPlatform): void {\n        route.registerModule(BaseExploreModule)\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "walkthrough.html#try-the-six-pages",
+      "guide": "Explore the starter",
+      "title": "Try the six pages",
+      "url": "walkthrough.html#try-the-six-pages",
+      "description": "Path Action and expected result /explore Open the student list from the translated greeting. /explore/students Go to page two. The query string changes. Type a name to filter the list and reset pagination. /explore/students/4 Edit a name in the focused layout. Save to return to the list. Refresh to reset in-memory edits. /explore/navigation Add a page parameter and use Back. Inspect the current location and handle. /explore/http Compare the full JSON response with the callback message. Both read the bundled sample. /explore/settings Change language and save a note. Reload to compare session and local storage.\nThe sample deliberately uses fictional student data. File uploads and database writes require your own endpoints. Check the file transfer examples before connecting a server.",
+      "symbols": [],
+      "keywords": [
+        "explore",
+        "the",
+        "starter",
+        "try",
+        "six",
+        "pages"
+      ],
+      "examples": []
+    }
+  ]
+}

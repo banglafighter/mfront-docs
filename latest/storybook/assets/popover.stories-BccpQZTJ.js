@@ -1,0 +1,15 @@
+import{s as d,r as u,U as c,R as e,a as l}from"./iframe-DJBAGfvV.js";import"./preload-helper-PPVm8Dsz.js";function i(a){const n=d().component?.Popover;return n?u.createElement(n,a):c.notImplemented("Popover")}const g={title:"Components/Popover",component:i,parameters:{layout:"padded"}};function t(){return e.createElement("div",{className:"mx-auto max-w-2xl py-8 text-foreground"},e.createElement(i,{trigger:e.createElement(l,{variant:"outline"},"Delivery details"),title:"Standard delivery",body:"Orders leave the warehouse every weekday."}))}function r(){return e.createElement("div",{className:"mx-auto grid max-w-2xl gap-5 py-8 text-foreground"},e.createElement(i,{trigger:e.createElement(l,{variant:"link"},"View profile"),position:"start",title:"Alex Morgan",subTitle:"Course coordinator",body:e.createElement("p",null,"Office hours: 10 am – noon")}))}function o(){const[a,n]=e.useState("Design basics");return e.createElement("div",{className:"mx-auto grid max-w-2xl gap-5 py-8 text-foreground"},e.createElement(i,{trigger:e.createElement(l,{variant:"outline"},"Edit title"),position:"end",title:"Rename course",body:e.createElement("label",null,"Title",e.createElement("input",{className:"block rounded border p-2",value:a,onChange:s=>n(s.target.value)}))}),e.createElement("output",null,a))}t.__docgenInfo={description:"",methods:[],displayName:"Example"};r.__docgenInfo={description:"",methods:[],displayName:"ProfileDetails"};o.__docgenInfo={description:"",methods:[],displayName:"InlineEditor"};const v=["Example","ProfileDetails","InlineEditor"];t.parameters={...t.parameters,docs:{...t.parameters?.docs,source:{originalSource:`function Example() {
+  return <div className="mx-auto max-w-2xl py-8 text-foreground">\r
+            <Popover trigger={<Button variant="outline">Delivery details</Button>} title="Standard delivery" body="Orders leave the warehouse every weekday." />\r
+        </div>;
+}`,...t.parameters?.docs?.source}}};r.parameters={...r.parameters,docs:{...r.parameters?.docs,source:{originalSource:`function ProfileDetails() {
+  return <div className="mx-auto grid max-w-2xl gap-5 py-8 text-foreground">\r
+            <Popover trigger={<Button variant="link">View profile</Button>} position="start" title="Alex Morgan" subTitle="Course coordinator" body={<p>Office hours: 10 am – noon</p>} />\r
+        </div>;
+}`,...r.parameters?.docs?.source}}};o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`function InlineEditor() {
+  const [title, setTitle] = React.useState("Design basics");
+  return <div className="mx-auto grid max-w-2xl gap-5 py-8 text-foreground">\r
+            <Popover trigger={<Button variant="outline">Edit title</Button>} position="end" title="Rename course" body={<label>Title<input className="block rounded border p-2" value={title} onChange={event => setTitle(event.target.value)} /></label>} />\r
+            <output>{title}</output>\r
+        </div>;
+}`,...o.parameters?.docs?.source}}};export{t as Example,o as InlineEditor,r as ProfileDetails,v as __namedExportsOrder,g as default};

@@ -1,0 +1,1 @@
+import{_ as i,o as a,c as n,a2 as t}from"./chunks/framework._ODSjwva.js";const o=JSON.parse('{"title":"Use a UI adapter","description":"","frontmatter":{},"headers":[],"relativePath":"ui.md","filePath":"ui.md"}'),e={name:"ui.md"};function p(h,s,l,k,r,d){return a(),n("div",null,[...s[0]||(s[0]=[t("",15)])])}const g=i(e,[["render",p]]);export{o as __pageData,g as default};

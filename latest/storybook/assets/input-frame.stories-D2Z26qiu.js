@@ -1,0 +1,13 @@
+import{s as d,r as l,U as c,R as e}from"./iframe-DJBAGfvV.js";import{I as s}from"./input-BazJ6nlj.js";import"./preload-helper-PPVm8Dsz.js";function o(t){const m=d().component?.InputFrame;return m?l.createElement(m,t):c.notImplemented("InputFrame")}const x={title:"Components/InputFrame",component:o,parameters:{layout:"padded"}};function r(){return e.createElement("div",{className:"mx-auto max-w-2xl py-8 text-foreground"},e.createElement(o,{label:"Reference",hintsText:"Use the code on your receipt.",element:t=>e.createElement(s,{id:t,name:"reference",type:"text"})}))}function a(){return e.createElement("div",{className:"mx-auto grid max-w-2xl gap-5 py-8 text-foreground"},e.createElement(o,{orientation:"horizontal",label:"Account number",required:!0,element:t=>e.createElement(s,{id:t,name:"number",type:"text",placeholder:"A-120"})}))}function n(){return e.createElement("div",{className:"mx-auto grid max-w-2xl gap-5 py-8 text-foreground"},e.createElement(o,{label:"Address",hintsText:"Include your postal code.",element:t=>e.createElement("textarea",{id:t,name:"address",className:"w-full rounded-md border p-3",rows:3})}))}r.__docgenInfo={description:"",methods:[],displayName:"Example"};a.__docgenInfo={description:"",methods:[],displayName:"HorizontalLabel"};n.__docgenInfo={description:"",methods:[],displayName:"CustomControl"};const f=["Example","HorizontalLabel","CustomControl"];r.parameters={...r.parameters,docs:{...r.parameters?.docs,source:{originalSource:`function Example() {
+  return <div className="mx-auto max-w-2xl py-8 text-foreground">\r
+            <InputFrame label="Reference" hintsText="Use the code on your receipt." element={id => <Input id={id} name="reference" type="text" />} />\r
+        </div>;
+}`,...r.parameters?.docs?.source}}};a.parameters={...a.parameters,docs:{...a.parameters?.docs,source:{originalSource:`function HorizontalLabel() {
+  return <div className="mx-auto grid max-w-2xl gap-5 py-8 text-foreground">\r
+            <InputFrame orientation="horizontal" label="Account number" required element={id => <Input id={id} name="number" type="text" placeholder="A-120" />} />\r
+        </div>;
+}`,...a.parameters?.docs?.source}}};n.parameters={...n.parameters,docs:{...n.parameters?.docs,source:{originalSource:`function CustomControl() {
+  return <div className="mx-auto grid max-w-2xl gap-5 py-8 text-foreground">\r
+            <InputFrame label="Address" hintsText="Include your postal code." element={id => <textarea id={id} name="address" className="w-full rounded-md border p-3" rows={3} />} />\r
+        </div>;
+}`,...n.parameters?.docs?.source}}};export{n as CustomControl,r as Example,a as HorizontalLabel,f as __namedExportsOrder,x as default};
