@@ -1,0 +1,145 @@
+= HTTP requests with useHTTPClient
+
+Get the registered client once in your component. The examples assume a server where `GET /students` returns an array of records with numeric IDs and names. Adapt those types to the response your API actually sends.
+
+== GET with query parameters
+
+[source,tsx]
+----
+import { useHTTPClient, useState } from "mfront"
+
+interface Student {
+    id: number
+    name: string
+}
+
+export function StudentList() {
+    const http = useHTTPClient()
+    const [rows, setRows] = useState<Student[]>([])
+    const [error, setError] = useState("")
+
+    async function loadStudents() {
+        setError("")
+        const response = await http.get<Student[]>("/students", {
+            params: { page: 1, limit: 20 },
+        })
+        if (!response.isSuccess) {
+            setError(response.message ?? "Could not load students")
+            return
+        }
+        setRows(response.body ?? [])
+    }
+
+    return (
+        <>
+            <button onClick={loadStudents}>Load students</button>
+            {error && <p role="alert">{error}</p>}
+            <ul>{rows.map(row => <li key={row.id}>{row.name}</li>)}</ul>
+        </>
+    )
+}
+----
+
+With `apiBaseUrl` set to `/api`, the expected request is `GET /api/students?page=1&limit=20`. If the server returns an object such as `{ items: [...] }`, type the body accordingly and read `response.body?.items`. A generic argument describes the expected data. It cannot validate the server's JSON.
+
+== GET without async or then
+
+[source,tsx]
+----
+import { useHTTPClient, useState } from "mfront"
+
+export function StudentCount() {
+    const http = useHTTPClient()
+    const [message, setMessage] = useState("Ready")
+
+    function refresh() {
+        void http.get<unknown[]>("/students", {
+            params: { active: true },
+            showLoader: false,
+            onStart: () => { setMessage("Checking…") },
+            onSuccess: rows => setMessage(String(rows?.length ?? 0) + " students"),
+            onError: error => setMessage(error.message),
+            onCancel: () => setMessage("Cancelled"),
+        })
+    }
+
+    return <button onClick={refresh}>{message}</button>
+}
+----
+
+Callbacks run later. Read the result inside `onSuccess`. The function returns immediately. Use `onFinally` to restore controls even after cancellation. Handle exceptions from your own callbacks because they can reject the returned promise.
+
+== POST a JSON body with a query
+
+[source,ts]
+----
+import type { HTTPClient } from "mfront"
+
+export async function addStudent(http: HTTPClient, name: string) {
+    const response = await http.post<{ id: number }>("/students", {
+        params: { notify: true },
+        json: { name: name },
+        timeout: 10000,
+    })
+    if (!response.isSuccess || !response.body) {
+        throw new Error(response.message ?? "No student ID returned")
+    }
+    return response.body.id
+}
+----
+
+Call `addStudent(http, name)` from your form handler. Supply `http` from the component's `useHTTPClient()`. This keeps a service usable outside React.
+
+== PUT, PATCH and DELETE
+
+[source,ts]
+----
+import { HTTPMethod, type HTTPClient } from "mfront"
+
+export class StudentService {
+    constructor(private readonly http: HTTPClient) {}
+
+    replace(id: number, name: string) {
+        return this.http.put("/students/" + id, { json: { name: name } })
+    }
+
+    archive(id: number) {
+        return this.http.request("/students/" + id, {
+            method: HTTPMethod.patch,
+            json: { archived: true },
+        })
+    }
+
+    remove(id: number) {
+        return this.http.delete("/students/" + id, { params: { permanent: false } })
+    }
+}
+----
+
+Choose one operation for the current action. A successful DELETE may return 204 with no body. Check `isSuccess` before reading `body`.
+
+== Choose the request shape
+
+[cols="1,3",options="header"]
+|===
+|Option |Behavior of the default client
+|`params` |Query parameters for any method. Arrays produce repeated keys.
+|`json` |Serialize the supplied value as JSON.
+|`data` |Use multipart form data for fields and files.
+|`text` |Send a string as a text body.
+|`method` |For `request`, defaults to POST with a body and GET without one.
+|`headers` |Additional per-request string headers.
+|`baseURL` |Override the application's API base for one request.
+|`isAbsoluteUrl` |Skip the application base for an absolute URL.
+|`timeout` |Time limit in milliseconds.
+|`showLoader` |Set to false to skip the shared counter for background work.
+|`signal` |Supply an AbortController signal. See link:./files.html[cancellation and files].
+|===
+
+Choose only one body option. GET and HEAD reject bodies. Keep the request query in `params` even when sending JSON.
+
+== Understand the result
+
+The default client returns `isSuccess`, `statusCode` and `headers`. Check `isCancelled` before displaying a failure. A request that never received a response can return status zero. The optional `error` contains a message and status code. A server can report a business error in a successful HTTP response, so inspect the documented response body as well.
+
+The normal callback order is `onStart`, one of `onSuccess`, `onDownload`, `onError` or `onCancel`, then `onFinally`. A request cancelled before it starts skips `onStart`. Keep side effects in one place if you combine callbacks and await.

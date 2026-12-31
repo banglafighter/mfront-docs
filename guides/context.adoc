@@ -1,0 +1,76 @@
+= Application context
+
+`useAppContext` connects components to the registry's active values. A selector subscribes to changes. The `get()` method reads a snapshot from regular TypeScript.
+
+== Read just what a component displays
+
+[source,tsx]
+----
+import { useAppContext } from "mfront"
+
+export function AppHeader() {
+    const title = useAppContext(state => state.config.defaultTitle)
+    const loading = useAppContext(state => state.loadingCount > 0)
+    return <header aria-busy={loading}>{title ?? "Directory"}</header>
+}
+----
+
+Two selectors let unrelated state change without requiring this component to display a new value. Avoid constructing a fresh object on every selector call.
+
+== Access settings outside React
+
+[source,ts]
+----
+import { useAppContext } from "mfront"
+
+export function assetPath(file: string) {
+    const base = useAppContext.get().config.assetsBaseUrl ?? "/assets"
+    return base.replace(/\/$/, "") + "/" + encodeURIComponent(file)
+}
+----
+
+Call this function after startup. Reading a snapshot at module import time may capture the initial empty configuration.
+
+== Track non-HTTP work
+
+[source,ts]
+----
+import { useAppContext } from "mfront"
+
+export async function withBusyIndicator<T>(work: () => Promise<T>): Promise<T> {
+    const { startLoading, stopLoading } = useAppContext.get()
+    startLoading()
+    try {
+        return await work()
+    } finally {
+        stopLoading()
+    }
+}
+----
+
+Two concurrent operations increment the count twice. The first completion leaves it at one. The default HTTP client already counts its own requests unless you supply `showLoader: false`.
+
+== Observe updates from a service
+
+[source,ts]
+----
+import { useAppContext } from "mfront"
+
+export function observeApiUrl() {
+    return useAppContext.subscribe(
+        state => state.config.apiBaseUrl,
+        (current, previous) => console.log("API changed", previous, current),
+    )
+}
+----
+
+Call the returned unsubscribe function when the service stops.
+
+== Which setter should I use?
+
+* `setConfig({ defaultTitle: "Reports" })` updates runtime defaults.
+* `setStaticConfig(...)` replaces supplied top-level static fields.
+* `setUiAction(...)` merges application-store actions. A component reading `useUI()` receives the provider's adapter data separately.
+* `startLoading()` and `stopLoading()` maintain a counter that never drops below zero.
+
+Use link:./store.html[createStore] to give each feature its own state instead of adding unrelated fields to the application context.

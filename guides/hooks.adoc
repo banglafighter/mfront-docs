@@ -1,0 +1,63 @@
+= Which hook should I use?
+
+Call hooks at the top level of a React component or another hook. Get the client or route before defining an event handler. The handler can use the returned object when a button is clicked.
+
+[cols="2,3,3",options="header"]
+|===
+|Hook |Use it for |Where it works
+|link:./navigation.html[useRoute] |URL, parameters, history, page title, matched metadata |Pages, layouts and their descendants
+|link:./http.html[useHTTPClient] |Requests using the registered client |Inside the adapter provider, including central UI
+|link:./context.html[useAppContext] |Selecting app settings, actions or the loading counter |React components using the application store
+|link:./ui.html[useUI] |Access to registered components and actions |Inside the adapter provider, imported from `mfront-ui`
+|link:./localization.html[useI18n] |Re-rendering translated labels |Components that display translations
+|link:./storage.html[useBrowserStorage] |Stable local or session storage operations |Browser components
+|link:./store.html[createStore] |Creating a feature-specific state hook |Create once outside render, call the resulting hook in components
+|===
+
+== Combine hooks in a page
+
+[source,tsx]
+----
+import { useAppContext, useRoute, useState } from "mfront"
+
+export function StudentLookup() {
+    const route = useRoute()
+    const [id, setId] = useState("")
+    const busy = useAppContext(state => state.loadingCount > 0)
+
+    return (
+        <form onSubmit={event => {
+            event.preventDefault()
+            if (id.trim()) {
+                route.navigate("/students/" + encodeURIComponent(id.trim()))
+            }
+        }}>
+            <input aria-label="Student ID" value={id} onChange={event => setId(event.target.value)} />
+            <button disabled={busy || !id.trim()}>Find student</button>
+        </form>
+    )
+}
+----
+
+The ID being typed is local state. The loading counter is shared state. The selected student is part of the URL and survives a reload.
+
+== Write a reusable hook
+
+[source,ts]
+----
+import { useRoute } from "mfront"
+
+export function useStudentFilter() {
+    const route = useRoute()
+    return {
+        search: route.queryParams.search ?? "",
+        update: (search: string) => route.setQueryParams({ search: search || null, page: null }),
+    }
+}
+----
+
+Call `useStudentFilter()` in a list page. The list and its toolbar can both read the same URL without copying the filter into another store.
+
+== Outside a component
+
+Use `useAppContext.get()` for a current snapshot, `browserStorage()` for storage and `_t()` for an immediate translation. Pass a client into a plain service if it needs HTTP. Calling a React hook from a class constructor, module registration method or click handler breaks the hook lifecycle.

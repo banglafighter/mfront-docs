@@ -1,0 +1,59 @@
+= Remember a browser preference
+
+Use `useBrowserStorage("local")` for preferences across visits, or `useBrowserStorage("session")` for the current tab. Both support `set`, `get`, `remove` and `clear`.
+
+== Remember the last selected tab
+
+[source,tsx]
+----
+import { useBrowserStorage, useState } from "mfront"
+
+const key = "directory.selectedTab"
+
+export function TabChoice() {
+    const storage = useBrowserStorage("session")
+    const [tab, setTab] = useState(() => storage.get<string>(key) ?? "profile")
+
+    function select(value: string) {
+        setTab(value)
+        storage.set(key, value)
+    }
+
+    return (
+        <>
+            <p>Showing {tab}</p>
+            <button onClick={() => select("profile")}>Profile</button>
+            <button onClick={() => select("fees")}>Fees</button>
+        </>
+    )
+}
+----
+
+A storage write does not trigger a React render. The state update changes the display immediately. Reload the same tab to check the saved value.
+
+== Store an object outside React
+
+[source,ts]
+----
+import { browserStorage } from "mfront"
+
+const preferences = browserStorage("local")
+const saved = preferences.set("directory.columns", ["name", "grade"])
+const columns = preferences.get<string[]>("directory.columns") ?? ["name"]
+preferences.remove("directory.columns")
+----
+
+Missing or inaccessible entries return null. Writes and removal return a boolean. Check the result when saving is important. A generic type does not validate previously stored data. Use `remove` for your own key. `clear()` affects the entire selected storage area for the origin.
+
+== Round-trip Unicode text
+
+[source,ts]
+----
+import { browserStorage } from "mfront"
+
+const storage = browserStorage()
+storage.set("directory.label", "শিক্ষার্থী", { encodeBase64: true })
+const label = storage.get<string>("directory.label", { decodeBase64: true })
+----
+
+Base64 is reversible. Use it only for representation. Keep secrets out of browser preferences.

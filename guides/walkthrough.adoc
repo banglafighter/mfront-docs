@@ -1,0 +1,36 @@
+= Explore the starter
+
+The optional `base-explore` workspace package provides a small set of interactive examples. It runs inside the starter. Its pages are separate from this documentation site.
+
+== Register the example package
+
+If your checkout already registers `BaseExploreModule`, skip this step. In a workspace containing the package, declare `"base-explore": "workspace:*"` in the starter dependencies and install from the workspace root. Add the import and registration to the existing route class.
+
+[source,ts]
+----
+import { BaseExploreModule } from "base-explore"
+import { MRoute, type UIPlatform } from "mfront"
+
+export default class AppRoute extends MRoute {
+    override registerRoute(route: MRoute, platform: UIPlatform): void {
+        route.registerModule(BaseExploreModule)
+    }
+}
+----
+
+Keep your existing home route alongside the registration. The example module only registers paths under `/explore`.
+
+== Try the six pages
+
+[cols="2,3",options="header"]
+|===
+|Path |Action and expected result
+|`/explore` |Open the student list from the translated greeting.
+|`/explore/students` |Go to page two. The query string changes. Type a name to filter the list and reset pagination.
+|`/explore/students/4` |Edit a name in the focused layout. Save to return to the list. Refresh to reset in-memory edits.
+|`/explore/navigation` |Add a page parameter and use Back. Inspect the current location and handle.
+|`/explore/http` |Compare the full JSON response with the callback message. Both read the bundled sample.
+|`/explore/settings` |Change language and save a note. Reload to compare session and local storage.
+|===
+
+The sample deliberately uses fictional student data. File uploads and database writes require your own endpoints. Check link:./files.html[the file transfer examples] before connecting a server.

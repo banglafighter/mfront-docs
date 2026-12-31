@@ -6,3 +6,19 @@
 .vp-doc .paragraph p,.vp-doc li{line-height:1.8}
 .vp-doc code{overflow-wrap:anywhere}
 .VPHero .image-src{max-width:85%;max-height:85%}
+.VPHero .image-bg {
+    background: radial-gradient(circle, rgba(32, 193, 153, .16), transparent 70%);
+}
+.VPHome .VPFeature:hover {
+    border-color: var(--vp-c-brand-1);
+}
+.VPHome .vp-doc {
+    max-width: 1152px;
+    margin: 3rem auto 0;
+}
+.VPHome .vp-doc table { display: table; width: 100%; }
+.VPHome .vp-doc td p, .VPHome .vp-doc th p { margin: 0; }
+@media (max-width: 640px) {
+    .VPHome .vp-doc table { table-layout: fixed; font-size: .875rem; }
+    .VPHome .vp-doc :is(td, th) { padding: .65rem; }
+}

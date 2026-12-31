@@ -1,0 +1,87 @@
+= Feature modules
+
+Group related pages and translations in a class that extends `MModule`. Register the class once from the application. MFront creates the instance, calls `registerTranslation()` first and then calls `registerRoute(route, platform)`.
+
+== Create a lazy page
+
+Save `src/features/students/student-page.tsx`. The default export supplies the component that `loadPage` expects.
+
+[source,tsx]
+----
+import { _t, useI18n } from "mfront"
+
+export default function StudentPage() {
+    useI18n()
+    return <h1>{_t("directoryStudents")}</h1>
+}
+----
+
+== Register translations and pages
+
+Save `src/features/students/student-module.tsx` alongside the page. The web target also gets a printable view.
+
+[source,tsx]
+----
+import { MModule, Platform, loadPage, loadTranslation, type MRoute, type UIPlatform } from "mfront"
+
+const StudentPage = loadPage(() => import("./student-page"))
+
+export class StudentModule extends MModule {
+    override registerTranslation(): void {
+        loadTranslation("en", { directoryStudents: "Students" })
+        loadTranslation("bn", { directoryStudents: "শিক্ষার্থী" })
+    }
+
+    override registerRoute(route: MRoute, platform: UIPlatform): void {
+        route.addPublicRoute({ url: "/students", component: StudentPage, title: "Students" })
+
+        if (platform === Platform.web) {
+            route.addDefaultRoute({
+                url: "/students/print",
+                component: () => <h1>Print roster</h1>,
+            })
+        }
+    }
+}
+----
+
+Declare the lazy component once outside render. Your bundler sees the import path and can split that page into its own chunk. The adapter supplies the loading fallback.
+
+== Connect the module to the application
+
+In `src/config/app-route.ts`, replace any earlier direct registration of `/students` with the module registration. Keep unrelated routes such as the home page.
+
+[source,ts]
+----
+import { MRoute, type UIPlatform } from "mfront"
+import { StudentModule } from "../features/students/student-module"
+
+export default class AppRoute extends MRoute {
+    override registerRoute(route: MRoute, platform: UIPlatform): void {
+        route.registerModule(StudentModule)
+    }
+}
+----
+
+Pass the class directly. Its constructor must be callable without arguments. Registration takes place before the page tree mounts, so hooks belong in the pages. Use `route.isMobile()` or `route.isWeb()` if a helper only has the route object.
+
+== Module without translations
+
+[source,ts]
+----
+import { MModule, type MRoute } from "mfront"
+
+export class StatusModule extends MModule {
+    override registerTranslation(): void {}
+
+    override registerRoute(route: MRoute): void {
+        route.addPublicRoute({ url: "/status", component: () => "Ready" })
+    }
+}
+----
+
+Both abstract methods are required. A method can omit an unused platform parameter. Calling `registerModule` twice can run translations twice and cause a duplicate URL error. Keep persistent feature state in a store.
+
+== Check both platforms
+
+On web, open `/students` and `/students/print`. On mobile, the print route is absent. To try the platform decision locally, pass `{ platform: Platform.mobile }` to the link:./registry.html[registry constructor]. Narrowing a browser window alone does not switch targets.

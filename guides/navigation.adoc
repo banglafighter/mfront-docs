@@ -1,0 +1,91 @@
+= Navigate with useRoute
+
+Call `useRoute()` in a registered layout, page or nested component. The return type is `RouteInfo<THandle>`. One hook supplies navigation, matched parameters, route metadata and title control.
+
+== Read a URL
+
+For the route `/students/:id`, open `/students/42?tab=fees&tag=a&tag=b#history`.
+
+[source,tsx]
+----
+import { useRoute } from "mfront"
+
+export function StudentSummary() {
+    const route = useRoute<{ feature: string }>()
+    return (
+        <section>
+            <h1>Student {route.urlParams.id}</h1>
+            <p>Tab {route.queryParams.tab ?? "profile"}</p>
+            <p>Tags {route.searchParams.getAll("tag").join(", ")}</p>
+            <p>{route.location.hash} · {route.handle?.feature}</p>
+        </section>
+    )
+}
+----
+
+Expect student 42, the fees tab and both tags. `queryParams.tag` contains only the last value. Use `searchParams.getAll` for repeated keys. `routeMeta` is the deepest match, and `handle` is its optional payload or null. The generic describes the payload you registered. It does not validate arbitrary data.
+
+== Change filters and preserve the rest of the URL
+
+[source,tsx]
+----
+import { useRoute } from "mfront"
+
+export function Pagination() {
+    const route = useRoute()
+    const value = Number(route.queryParams.page)
+    const page = Number.isSafeInteger(value) && value > 0 ? value : 1
+
+    return (
+        <>
+            <button onClick={() => route.setQueryParams({ page: page + 1 }, false)}>Next</button>
+            <button onClick={() => route.setQueryParams({ page: null, search: null })}>Reset filters</button>
+        </>
+    )
+}
+----
+
+`setQueryParams` updates the specified keys. A null value removes a key. Other parameters, hash and location state survive. By default it replaces the current entry. Pass `false` for a new history entry, so Back returns to the previous filter.
+
+== Navigate, replace and open external destinations
+
+[source,tsx]
+----
+import { useRoute } from "mfront"
+
+export function NavigationControls() {
+    const route = useRoute()
+    return (
+        <nav>
+            <button onClick={() => route.navigate("/students", { state: { from: "home" } })}>Students</button>
+            <button onClick={() => route.replace("/")}>Replace with home</button>
+            <button onClick={() => route.back()}>Back</button>
+            <button onClick={() => route.forward()}>Forward</button>
+            <button onClick={() => route.reload()}>Reload</button>
+            <button onClick={() => route.external("https://example.org/help", true)}>Help</button>
+        </nav>
+    )
+}
+----
+
+`navigate(-1)` goes back one entry. History can lead outside the application. Use a known internal path for a predictable Cancel action. `route.url` is the full browser URL. `location` provides pathname, search, hash, key and state. Shareable filters belong in the URL.
+
+External HTTP and HTTPS links use the browser. The second argument of `external` opens a new tab when true. Use a trusted destination.
+
+== Set a title when a record loads
+
+[source,tsx]
+----
+import { useEffect, useRoute } from "mfront"
+
+export function StudentHeading({ name }: { name?: string }) {
+    const { setPageTitle, location } = useRoute()
+    useEffect(() => {
+        setPageTitle(name)
+    }, [name, location.key, setPageTitle])
+
+    return <h1>{name ?? "Student"}</h1>
+}
+----
+
+The dynamic title takes precedence over the registered route title, then `config.defaultTitle`, then the original HTML title. Pass `undefined` to clear the override. A location change resets it. Include the location key when the same component needs to reapply a title after a query change.

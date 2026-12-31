@@ -1,0 +1,71 @@
+= Public imports
+
+Choose the package by the code you are writing.
+
+[cols="2,4",options="header"]
+|===
+|Import path |Use
+|`mfront` |Boot, configuration, registry, module, routes, hooks, HTTP contracts, storage, state, translations and shared utilities
+|`mfront-ui` |UI contracts, component props and `useUI`
+|`mfront-config` |Build settings and `defineConfig`
+|`mfront-config/vite` |Vite configuration factory
+|`mfront-config/tsconfig.browser.json` |Shared browser TypeScript preset
+|===
+
+The examples use public imports even when another package implements the behavior. A component library is optional for the native HTML examples.
+
+== Choose a UI type
+
+[source,tsx]
+----
+import type { UINode, UIElement, UIElementType, UIComponent, UIComponentProps } from "mfront"
+
+interface HeaderProps {
+    title: UINode
+    icon?: UIElement
+    as?: UIElementType
+    action?: UIComponent<{ id: number }>
+}
+
+export function SaveButton(props: UIComponentProps<"button">) {
+    return <button type="button" {...props} />
+}
+----
+
+Use `UINode` for content such as text or a child tree, `UIElement` for an already created element, `UIElementType` for a tag or component and `UIComponent<P>` when you supply the props later. `UIComponentProps` derives existing props for wrappers.
+
+== Format labels and validate text
+
+[source,ts]
+----
+import { StringUtil } from "mfront"
+
+StringUtil.camelToKebab("studentName")       // "student-name"
+StringUtil.camelToSnake("studentName")       // "student_name"
+StringUtil.kebabToCamel("student-name")      // "studentName"
+StringUtil.snakeToCamel("student_name")      // "studentName"
+StringUtil.toHumanReadable("student_id")     // "Student Id"
+StringUtil.capitalize("student")             // "Student"
+StringUtil.isBlank("  ")                     // true
+StringUtil.truncate("Directory", 5)          // "Dire…"
+StringUtil.setPropsDefault({ size: 10 }, { size: 20 })
+----
+
+The first argument of `setPropsDefault` takes precedence in a shallow merge. An explicit undefined value can overwrite a default. Use the nullish coalescing operator when you need different behavior.
+
+== Add details to an application error
+
+[source,ts]
+----
+import { MFrontException } from "mfront"
+
+export function requireId(id?: string) {
+    if (!id) {
+        throw new MFrontException<{ field: string }>("Missing student ID")
+            .setErrorDetails({ field: "id" })
+    }
+    return id
+}
+----
+
+Catch the exception at the boundary that knows how to recover. Ordinary failed HTTP responses expose their own status and error fields.

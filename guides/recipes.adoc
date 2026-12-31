@@ -1,0 +1,104 @@
+= Common application tasks
+
+These examples combine the same public hooks used in the individual guides. The sample server is expected to return JSON at the paths shown.
+
+== Load a student by URL and update the browser title
+
+Register this component at `/students/:id`. A change to the ID cancels the previous request. A successful response sets the page title to the student's name.
+
+[source,tsx]
+----
+import { useEffect, useHTTPClient, useRoute, useState } from "mfront"
+
+interface Student {
+    name: string
+}
+
+export default function StudentDetails() {
+    const { urlParams, location, setPageTitle } = useRoute()
+    const http = useHTTPClient()
+    const [name, setName] = useState("")
+    const [error, setError] = useState("")
+    const id = urlParams.id
+
+    useEffect(() => {
+        if (!id) {
+            return
+        }
+        const controller = new AbortController()
+        setName("")
+        setError("")
+        void http.get<Student>("/students/" + encodeURIComponent(id), {
+            signal: controller.signal,
+            onSuccess: body => {
+                if (body?.name) {
+                    setName(body.name)
+                } else {
+                    setError("No student returned")
+                }
+            },
+            onError: reason => setError(reason.message),
+        })
+        return () => controller.abort()
+    }, [id, http])
+
+    useEffect(() => {
+        setPageTitle(name || undefined)
+    }, [name, location.key, setPageTitle])
+
+    if (!id || error) {
+        return <p role="alert">{error || "Missing student ID"}</p>
+    }
+    return <h1>{name || "Loading…"}</h1>
+}
+----
+
+== Save a form and open the new record
+
+Use this form on a create page. It expects the server to return an object containing the created record's ID. The submit button stays disabled until the request finishes.
+
+[source,tsx]
+----
+import { useHTTPClient, useRoute, useState } from "mfront"
+
+export function NewStudent() {
+    const http = useHTTPClient()
+    const route = useRoute()
+    const [saving, setSaving] = useState(false)
+    const [error, setError] = useState("")
+
+    async function save(name: string) {
+        if (!name.trim() || saving) {
+            return
+        }
+        setSaving(true)
+        setError("")
+        try {
+            const result = await http.post<{ id: number }>("/students", {
+                json: { name: name.trim() },
+            })
+            if (result.isSuccess && result.body?.id !== undefined) {
+                await route.replace("/students/" + result.body.id)
+            } else {
+                setError(result.message ?? "Could not confirm the new record")
+            }
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    return (
+        <form onSubmit={event => {
+            event.preventDefault()
+            const data = new FormData(event.currentTarget)
+            void save(String(data.get("name") ?? ""))
+        }}>
+            <label>Name <input name="name" required /></label>
+            <button disabled={saving}>Save</button>
+            {error && <p role="alert">{error}</p>}
+        </form>
+    )
+}
+----
+
+`replace` removes the create page from the current history entry so Back is less likely to reopen a submitted form. For binary data, see link:./files.html[file transfers].

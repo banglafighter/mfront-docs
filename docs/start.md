@@ -1,37 +1,68 @@
-# Run the starter
+# Your first application
 
-Use Node.js 24 or later, pnpm 12.4.2 and Git. This guide uses the open-source `v2-engine` workspace. The application generator is still pending.
-
-## Prepare a workspace
-
-```sh
-git clone --branch v2-engine https://github.com/banglafighter/mfront-dev.git
-cd mfront-dev
-```
-
-Inspect `mfsm.yml` before running setup. With [mfcli](./cli) installed, run `mfcli setup --dry-run`, then `mfcli setup`. Without a global CLI, clone the repositories listed in the manifest into the specified directories on the specified branch. Install from the workspace root once all sibling packages are present. The shared catalog requires `mfront-dependency/mfront-config`.
+<div v-pre>
+<div class="paragraph">
+<p>Start from a React and TypeScript UI project with MFront installed. In a workspace that already contains the starter and its libraries, run these commands from the workspace root.</p>
+</div>
+</div>
 
 ```sh
 pnpm install
 pnpm start
 ```
 
-Vite opens the starter in your browser. The default port is 1204. Use the URL in your terminal if the port changes. Stop the server with Ctrl+C before starting the same project again.
+<div v-pre>
+<div class="paragraph">
+<p>Follow the URL printed by Vite. In the supplied starter, <code>/</code> opens the welcome page. Visit <code>/explore</code> if the example module is registered. To keep the starter intact, try the example below in a separate configured UI project.</p>
+</div>
+</div>
 
-## Mount a page
+## Mount one page
 
-In a configured UI package with a `root` element, this complete `src/main.tsx` example registers a page and a layout. The layout uses native HTML.
+<div v-pre>
+<div class="paragraph">
+<p>In <code>index.html</code>, the element ID must match the value read in <code>main.tsx</code>. Keep your existing ID if you already have one.</p>
+</div>
+</div>
+
+```html
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Directory</title></head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+<div v-pre>
+<div class="paragraph">
+<p>Put this complete example in <code>src/main.tsx</code>. It needs no backend or component kit.</p>
+</div>
+</div>
 
 ```tsx
-import { MAdapter, MFront, MRoute } from "mfront"
-import { PageSlot } from "mfront-ui"
+import { MAdapter, MFront, MRoute, PageSlot, useRoute, type UIPlatform } from "mfront"
 
 function Layout() {
-    return <main><PageSlot /></main>
+    const route = useRoute()
+    return (
+        <>
+            <button onClick={() => route.navigate("/")}>Home</button>
+            <main><PageSlot /></main>
+        </>
+    )
 }
 
 function Home() {
-    return <h1>Welcome to MFront</h1>
+    const route = useRoute()
+    return <button onClick={() => route.navigate("/students/42")}>Open student 42</button>
+}
+
+function Student() {
+    const { urlParams } = useRoute()
+    return <h1>Student {urlParams.id}</h1>
 }
 
 class AppRoute extends MRoute {
@@ -39,23 +70,44 @@ class AppRoute extends MRoute {
         return Layout
     }
 
-    override registerRoute(route: MRoute) {
-        route.addPublicRoute({ url: "/", title: "Welcome", component: Home })
+    override registerRoute(route: MRoute, platform: UIPlatform): void {
+        route.addPublicRoute({ url: "/", component: Home, title: "Home" })
+        route.addPublicRoute({ url: "/students/:id", component: Student, title: "Student" })
     }
 }
 
-const app = MFront.boot({
+class AppAdapter extends MAdapter {
+    override setUIAdapter() { return {} }
+    override setCentralUI() { return null }
+    override setSuspense() { return <p>Loading…</p> }
+}
+
+MFront.boot({
     viewHolder: document.getElementById("root"),
     registry: {
-        config: { defaultTitle: "Starter" },
+        config: { defaultTitle: "Directory" },
+        adapter: new AppAdapter(),
         route: new AppRoute(),
-        adapter: new MAdapter(),
     },
 })
 ```
 
-Expect **Welcome to MFront** in the page and **Welcome** in the browser tab. Keep the returned handle to access `app.context`, `app.httpClient` and `app.unmount()`.
+<div v-pre>
+<div class="paragraph">
+<p>Select <strong>Open student 42</strong>. The URL changes to <code>/students/42</code>, the browser title becomes Student and the Home button stays visible. The layout owns the button. The matched page occupies <code>PageSlot</code>.</p>
+</div>
+</div>
 
-## Verify a build
+## Split the file when the project grows
 
-Run `pnpm typecheck` and `pnpm build` at the root. Serve the starter's `dist` directory with an HTML fallback for client routes. If a refreshed route returns a server 404, check the host's fallback before changing the router.
+<div v-pre>
+<div class="paragraph">
+<p>Move the configuration, adapter and route classes to <code>src/config/</code>. Create <a href="./registry.html">AppRegistry</a> to construct them. Keep the single call to <code>MFront.boot</code> in <code>main.tsx</code>. Files containing JSX need the <code>.tsx</code> extension.</p>
+</div>
+</div>
+
+<div v-pre>
+<div class="paragraph">
+<p>For a deployed application, configure the host to serve the entry HTML for application deep links. Verify that refreshing <code>/students/42</code> works and that API requests still reach the server.</p>
+</div>
+</div>

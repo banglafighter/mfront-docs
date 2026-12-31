@@ -1,0 +1,28 @@
+= Build an application with MFront
+
+Start with link:./start.html[a working page] or open the link:./walkthrough.html[starter walkthrough] to try navigation, HTTP and language switching without a backend. The examples use TypeScript and native HTML controls.
+
+== Find an example
+
+[cols="2,3",options="header"]
+|===
+|I want to… |Read
+|Make a GET request with a page number |link:./http.html[HTTP requests, promises and callbacks]
+|Send a file or download a report |link:./files.html[Upload progress and downloads]
+|Choose a hook for a component |link:./hooks.html[Hook reference]
+|Read an API URL or a typed flag |link:./configuration.html[Application settings] and link:./environment.html[environment readers]
+|Keep navigation links in one place |link:./static-config.html[Static configuration]
+|Connect services at startup |link:./registry.html[Registry and boot] and link:./adapter.html[adapter methods]
+|Put a page inside a layout |link:./routes.html[Routes, layouts and PageSlot]
+|Register a whole feature |link:./modules.html[Feature modules]
+|Change the tab title or query string |link:./navigation.html[useRoute]
+|Share state or save a preference |link:./context.html[Context], link:./store.html[stores] and link:./storage.html[browser storage]
+|Translate a label |link:./localization.html[Languages and translations]
+|Supply my own components |link:./ui.html[UI adapters]
+|===
+
+== How to use the examples
+
+The first application is a complete entry file. Later guides show independent variations. Replace the corresponding class or method when trying a variation. Keep only one boot call per application. Example API paths such as `/students` describe an expected server contract. The framework does not create those endpoints.
+
+Use the search box with a symbol such as `setStaticConfig`, `useRoute` or `onUploadProgress`. The link:./recipes.html[recipes] combine several APIs into small working components.

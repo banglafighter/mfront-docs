@@ -1,0 +1,78 @@
+= Configure TypeScript and Vite with mfront-config
+
+The UI package uses `tsconfig.json` for compiler rules, `mfront.config.ts` for application build settings and `vite.config.ts` to connect those settings to Vite. Application defaults belong in link:./configuration.html[AppConfig].
+
+== TypeScript for a browser application
+
+[source,json]
+----
+{
+  "extends": "mfront-config/tsconfig.browser.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["react", "react-dom", "vite/client", "node"]
+  },
+  "include": ["src", "*.config.ts"]
+}
+----
+
+Install the type packages named by the configuration in the consuming UI package. The browser preset provides JSX support and the shared CSS declaration. A feature package that only compiles `src` can inherit the preset's React types. Overriding `types` or `files` replaces that inherited list.
+
+== Build settings in mfront.config.ts
+
+[source,ts]
+----
+import { defineConfig } from "mfront-config"
+
+export default defineConfig({
+    name: "directory",
+    open: true,
+    base: "/",
+    platforms: {
+        web: { port: 1204, buildDir: "dist" },
+        mobile: { port: 1205, buildDir: "dist-mobile" },
+    },
+    publicEnvKeys: ["PAGE_SIZE"],
+})
+----
+
+The mobile target is optional. It selects settings for a web bundle and supplies the platform to routes. The example does not produce a native package.
+
+== Vite entry in vite.config.ts
+
+[source,ts]
+----
+import { createViteConfig } from "mfront-config/vite"
+import config from "./mfront.config.ts"
+
+export default createViteConfig({ ...config, root: import.meta.dirname })
+----
+
+The factory enables React and Tailwind plugins. Use your own CSS if preferred. For an application outside the default workspace layout, set `envDir` relative to the UI root. The default is `../../../uienv`.
+
+== Choose the target
+
+Run these from the UI package where Vite is installed.
+
+[source,sh]
+----
+pnpm exec vite --mode web:staging
+pnpm exec vite build --mode web:production
+pnpm exec vite build --mode mobile:production
+----
+
+Use a mobile mode only if you configured that platform. The shared factory checks the development port. If the configured port differs from the one Vite opens, use the URL in the terminal.
+
+== Manage workspace dependency versions
+
+`catalog.mjs` in `mfront-config` provides shared package versions. The migration workspace's root `.pnpmfile.mjs` merges them into pnpm's default catalog. A local `catalog` entry in `pnpm-workspace.yaml` takes precedence in that workspace. Consumers of an installed package should use its exported `mfront-config/catalog.mjs` path once available to the hook. A fresh workspace must be able to resolve that import before installation.
+
+For an existing workspace using this hook, add project-specific versions to the existing YAML and use `"catalog:"` in the package manifest.
+
+[source,yaml]
+----
+catalog:
+  typescript: "~6.0.2"
+----
+
+Keep the existing workspace package patterns. Reinstall from the workspace root when changing dependencies. Never edit an installed library to change a project version.

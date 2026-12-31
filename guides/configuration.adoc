@@ -1,0 +1,93 @@
+= Application configuration
+
+Use `AppConfig` for the values the running application needs. Keep the Vite server, platform selection and output directories in link:./build.html[mfront.config.ts]. Use link:./static-config.html[static configuration] for application-specific data such as navigation links.
+
+== Define defaults once
+
+Create `src/config/app-config.ts`. The five fields on `MConfig` are optional. Choose the ones your application uses.
+
+[source,ts]
+----
+import { env, ENV_KEY, type MConfig } from "mfront"
+
+export default class AppConfig implements MConfig {
+    apiBaseUrl = env.string(ENV_KEY.API_BASE_URL, "/api")
+    assetsBaseUrl = env.string(ENV_KEY.ASSETS_BASE_URL, "/assets")
+    defaultTitle = "Student directory"
+    mobileBreakpoint = 600
+    desktopBreakpoint = 1024
+}
+----
+
+* `apiBaseUrl` supplies the default base for relative HTTP requests. With `/api` configured, use `http.get("/students")` to request `/api/students`.
+* `assetsBaseUrl` is available to your components when constructing asset URLs.
+* `defaultTitle` applies when the page has no title or active override.
+* Breakpoints are numeric settings for your layout code. Changing them does not change the routing platform.
+
+== Read active values in a component
+
+[source,tsx]
+----
+import { useAppContext } from "mfront"
+
+export function DirectoryLogo() {
+    const base = useAppContext(state => state.config.assetsBaseUrl) ?? "/assets"
+    return <img alt="Directory" src={base.replace(/\/$/, "") + "/logo.svg"} />
+}
+----
+
+The selector reads the active configuration. A new `AppConfig()` creates an independent set of defaults and misses runtime changes.
+
+== Add fields for one project
+
+Use `MAppConfig<T>` when a function needs framework values and project values. The type combines both sets of fields. It does not load values or create an instance.
+
+[source,ts]
+----
+import { env, type MAppConfig } from "mfront"
+
+type DirectoryConfig = MAppConfig<{ currency: string, pageSize: number }>
+
+export const directory: DirectoryConfig = {
+    defaultTitle: "Fees",
+    currency: "BDT",
+    pageSize: env.number("PAGE_SIZE", 20),
+}
+
+export function formatFee(amount: number, config: DirectoryConfig) {
+    return new Intl.NumberFormat("en", {
+        style: "currency",
+        currency: config.currency,
+    }).format(amount)
+}
+----
+
+A project class can carry extra properties. The shared context only knows its declared shape. If you need autocomplete for these fields throughout one application, you can add an optional declaration in that application's `src/app-types.d.ts`.
+
+[source,ts]
+----
+import "mfront"
+
+declare module "mfront" {
+    interface AppConfig {
+        currency?: string
+        pageSize?: number
+    }
+}
+----
+
+This declaration only describes types. Supply the values in the registry's config, for example by using `config = directory`. Keep the fields optional because the shared store starts empty. Without the declaration, pass a typed configuration directly to functions that need those extra fields.
+
+== Change the fallback title at runtime
+
+[source,tsx]
+----
+import { useAppContext } from "mfront"
+
+export function ChangeTitle() {
+    const setConfig = useAppContext(state => state.setConfig)
+    return <button onClick={() => setConfig({ defaultTitle: "Evening school" })}>Use evening title</button>
+}
+----
+
+A registered page title still takes priority. Use link:./navigation.html[setPageTitle] to change a single page. Runtime updates last for the current session in memory and leave environment files unchanged.

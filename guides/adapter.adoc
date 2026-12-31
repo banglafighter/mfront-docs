@@ -1,0 +1,74 @@
+= Application adapter
+
+An application adapter defines the UI and services that surround every page. Start with native HTML and the standard HTTP client. Add custom behavior one method at a time.
+
+== Minimal AppAdapter
+
+Save this class as `src/config/app-adapter.tsx`. Return elements from the two rendering methods. Put hooks inside the components they return.
+
+[source,tsx]
+----
+import { MAdapter, useAppContext } from "mfront"
+
+function BusyIndicator() {
+    const pending = useAppContext(state => state.loadingCount)
+    if (pending === 0) {
+        return null
+    }
+    return <p role="status">Loading {pending} request(s)…</p>
+}
+
+export default class AppAdapter extends MAdapter {
+    override setCentralUI() {
+        return <BusyIndicator />
+    }
+
+    override setSuspense() {
+        return <p role="status">Opening page…</p>
+    }
+
+    override setUIAdapter() {
+        return {}
+    }
+}
+----
+
+Install the adapter with `adapter = new AppAdapter()` in link:./registry.html[AppRegistry]. Open a lazy page and then trigger a request. The first message concerns page code, while the counter follows requests that opted into loading.
+
+== Which methods should I override?
+
+[cols="2,1,4",options="header"]
+|===
+|Method |Required |What to return
+|`setCentralUI()` |Yes |Persistent UI such as a global request indicator, or `null`.
+|`setSuspense()` |Yes |A fallback while lazy content loads, or `null`.
+|`setUIAdapter()` |Yes |Optional components and actions. Return `{}` for plain HTML.
+|`setHTTPClient()` |No |A client implementing the public `HTTPClient` interface. Inherit the default for ordinary requests.
+|`setStaticConfig()` |No |An application-specific object, or leave it undefined.
+|===
+
+The central UI is inside the adapter provider and outside the router. It can read `useAppContext` and `useHTTPClient`. Put controls requiring `useRoute` inside a layout or page.
+
+== Use a client supplied by the host
+
+This optional variation accepts an already implemented client. Keeping the constructor argument optional preserves the default client when none is supplied.
+
+[source,ts]
+----
+import type { HTTPClient } from "mfront"
+import AppAdapter from "./app-adapter"
+
+export class CustomAdapter extends AppAdapter {
+    constructor(private readonly client?: HTTPClient) {
+        super()
+    }
+
+    override setHTTPClient(): HTTPClient {
+        return this.client ?? super.setHTTPClient()
+    }
+}
+----
+
+A replacement implements `setAppContext`, `request`, `get`, `post`, `put` and `delete`. Boot passes a getter into `setAppContext`. Call the getter at request time to see current settings. The replacement owns its URL resolution, balanced loading, cancellation, progress and callbacks. Changing only the API URL belongs in `AppConfig`.
+
+See link:./static-config.html[static configuration] for menu data and link:./ui.html[UI adapters] for custom components and actions.

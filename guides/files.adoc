@@ -1,0 +1,114 @@
+= Upload, download and cancel
+
+The default HTTP client handles one request per call. A single multipart request can include multiple selected files. The examples require matching server endpoints.
+
+== Upload a file and show progress
+
+[source,tsx]
+----
+import { useHTTPClient, useState } from "mfront"
+
+export function UploadPhoto() {
+    const http = useHTTPClient()
+    const [status, setStatus] = useState("Select a photo")
+
+    async function upload(file: File) {
+        const response = await http.post("/students/42/photo", {
+            data: { photo: file, caption: "Profile" },
+            onUploadProgress: progress => {
+                setStatus(progress.percent === undefined
+                    ? progress.loaded + " bytes sent"
+                    : progress.percent + "% sent")
+            },
+        })
+        setStatus(response.isSuccess ? "Saved" : response.message ?? "Upload failed")
+    }
+
+    return (
+        <>
+            <input type="file" accept="image/*" onChange={event => {
+                const file = event.target.files?.[0]
+                if (file) {
+                    void upload(file)
+                }
+            }} />
+            <p role="status">{status}</p>
+        </>
+    )
+}
+----
+
+Send `data` and allow the browser to set the multipart boundary. The progress total can be unknown. A value of 100 percent reports bytes sent, while the final HTTP response tells you whether the server accepted them.
+
+== Send multiple files and structured fields
+
+[source,ts]
+----
+import type { HTTPClient } from "mfront"
+
+export function uploadDocuments(http: HTTPClient, files: FileList) {
+    return http.post("/documents", {
+        params: { folder: "intake" },
+        data: {
+            files: Array.from(files),
+            metadata: { studentId: 42, category: "application" },
+        },
+    })
+}
+----
+
+A nonempty array of files repeats the field name. Nested objects become JSON strings. For an API with specific field names, construct a native `FormData` and pass it directly as `data`.
+
+== Download a report
+
+[source,tsx]
+----
+import { useHTTPClient, useState } from "mfront"
+
+export function ReportButton() {
+    const http = useHTTPClient()
+    const [status, setStatus] = useState("")
+
+    function download() {
+        void http.get("/reports/attendance", {
+            params: { month: "2026-01" },
+            download: "attendance.pdf",
+            onDownloadProgress: progress => setStatus(progress.loaded + " bytes"),
+            onDownload: name => setStatus("Download started for " + name),
+            onSuccess: () => setStatus("Server returned a response without an attachment"),
+            onError: error => setStatus(error.message),
+        })
+    }
+
+    return <button onClick={download}>Download report {status}</button>
+}
+----
+
+Automatic saving requires a successful attachment response. The server filename takes precedence over the fallback. For a cross-origin request the browser must be allowed to read the disposition header. A JSON response without attachment is returned as data. For a blob you want to display yourself, request `responseType: HTTPResponseType.blob` without `download`.
+
+== Cancel a request when a page closes
+
+[source,tsx]
+----
+import { useEffect, useHTTPClient, useState } from "mfront"
+
+export function Summary({ id }: { id: number }) {
+    const http = useHTTPClient()
+    const [message, setMessage] = useState("")
+
+    useEffect(() => {
+        const controller = new AbortController()
+        setMessage("Loading…")
+        void http.get<{ name: string }>("/students/" + id, {
+            signal: controller.signal,
+            onSuccess: body => setMessage(body?.name ?? "Missing name"),
+            onError: error => setMessage(error.message),
+        })
+        return () => controller.abort()
+    }, [http, id])
+
+    return <p>{message}</p>
+}
+----
+
+Changing the ID cleans up the previous effect. Create a new controller for the new request because an aborted signal stays aborted.

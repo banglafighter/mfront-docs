@@ -1,0 +1,88 @@
+= Your first application
+
+Start from a React and TypeScript UI project with MFront installed. In a workspace that already contains the starter and its libraries, run these commands from the workspace root.
+
+[source,sh]
+----
+pnpm install
+pnpm start
+----
+
+Follow the URL printed by Vite. In the supplied starter, `/` opens the welcome page. Visit `/explore` if the example module is registered. To keep the starter intact, try the example below in a separate configured UI project.
+
+== Mount one page
+
+In `index.html`, the element ID must match the value read in `main.tsx`. Keep your existing ID if you already have one.
+
+[source,html]
+----
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Directory</title></head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+----
+
+Put this complete example in `src/main.tsx`. It needs no backend or component kit.
+
+[source,tsx]
+----
+import { MAdapter, MFront, MRoute, PageSlot, useRoute, type UIPlatform } from "mfront"
+
+function Layout() {
+    const route = useRoute()
+    return (
+        <>
+            <button onClick={() => route.navigate("/")}>Home</button>
+            <main><PageSlot /></main>
+        </>
+    )
+}
+
+function Home() {
+    const route = useRoute()
+    return <button onClick={() => route.navigate("/students/42")}>Open student 42</button>
+}
+
+function Student() {
+    const { urlParams } = useRoute()
+    return <h1>Student {urlParams.id}</h1>
+}
+
+class AppRoute extends MRoute {
+    override setPublicLayout() {
+        return Layout
+    }
+
+    override registerRoute(route: MRoute, platform: UIPlatform): void {
+        route.addPublicRoute({ url: "/", component: Home, title: "Home" })
+        route.addPublicRoute({ url: "/students/:id", component: Student, title: "Student" })
+    }
+}
+
+class AppAdapter extends MAdapter {
+    override setUIAdapter() { return {} }
+    override setCentralUI() { return null }
+    override setSuspense() { return <p>Loading…</p> }
+}
+
+MFront.boot({
+    viewHolder: document.getElementById("root"),
+    registry: {
+        config: { defaultTitle: "Directory" },
+        adapter: new AppAdapter(),
+        route: new AppRoute(),
+    },
+})
+----
+
+Select *Open student 42*. The URL changes to `/students/42`, the browser title becomes Student and the Home button stays visible. The layout owns the button. The matched page occupies `PageSlot`.
+
+== Split the file when the project grows
+
+Move the configuration, adapter and route classes to `src/config/`. Create link:./registry.html[AppRegistry] to construct them. Keep the single call to `MFront.boot` in `main.tsx`. Files containing JSX need the `.tsx` extension.
+
+For a deployed application, configure the host to serve the entry HTML for application deep links. Verify that refreshing `/students/42` works and that API requests still reach the server.

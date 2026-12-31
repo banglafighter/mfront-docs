@@ -1,21 +1,30 @@
-import { defineConfig } from 'vitepress'
-const group=(text,items)=>({text,items:Object.entries(items).map(([link,text])=>({text,link:'/'+link}))})
-const channel=process.env.DOC_CHANNEL||'next'
-const base=process.env.DOC_BASE||'/'
+import { defineConfig } from "vitepress"
+
+function section(text, links) {
+    const items = Object.entries(links).map(([path, title]) => ({ text: title, link: "/" + path }))
+    return { text, items }
+}
+
 export default defineConfig({
- title:'MFront',description:'Develop web applications with MFront',base,
- head:[['meta',{name:'theme-color',content:'#006d60'}]],
- themeConfig:{
-  siteTitle:'MFront / Docs',search:{provider:'local'},
-  nav:[{text:'Guide',link:'/start'},{text:'API',link:'/reference/api'},{text:channel==='next'?'Next':channel==='latest'&&process.env.DOC_PREVIEW?'Latest · Preview':channel,link:'/versions'}],
-  socialLinks:[{icon:'github',link:'https://github.com/banglafighter/mfront-docs'}],
-  outline:{level:[2,3]},
-  sidebar:[
-    group('Get started',{start:'Run the starter',workspace:'Workspace & Vite','reference/mfront-config':'How mfront-config works',cli:'CLI & manifests',architecture:'Package map'}),
-    group('Application',{'reference/application-config':'Configuration','reference/environment':'Environment','reference/application-adapter':'Adapters & view cleanup','reference/application-services':'Context & storage',routing:'Routing & layouts','reference/localization':'Localization','reference/store':'Shared state'}),
-    group('HTTP',{'reference/http-client':'Requests & downloads','reference/http':'Backend contracts','reference/axios-transport':'Axios transport'}),
-    group('UI & utilities',{'reference/ui':'UI adapter & titles','reference/ui-types':'UI types','reference/common-types':'Scalar values','reference/string-util':'String utilities','reference/object-util':'Object utilities','reference/exceptions':'Exceptions'}),
-    group('Reference',{'reference/api':'Export index',migration:'Migration guide',versions:'Versions','reference/sources':'Source revisions'})
-  ]
- }
+    title: "MFront",
+    description: "Build applications with MFront",
+    base: process.env.DOC_BASE || "/",
+    themeConfig: {
+        footer: { message: "Engineered by <a href='https://banglafighter.org/' target='_blank' rel='noopener noreferrer'>Bangla Fighter</a>" },
+        search: { provider: "local" },
+        outline: { level: [2, 3] },
+        nav: [
+            { text: "Consumer guide", link: "/start" },
+            { text: "Hooks", link: "/hooks" },
+            { text: "HTTP", link: "/http" },
+        ],
+        sidebar: [
+            section("Start here", { "": "Home", start: "First application", walkthrough: "Explore the starter" }),
+            section("Application", { configuration: "Application configuration", environment: "Environment values", registry: "Registry and boot", adapter: "Application adapter", "static-config": "Static configuration", context: "Application context" }),
+            section("Pages", { routes: "Routes and layouts", modules: "Feature modules", navigation: "Navigation and titles" }),
+            section("Hooks and data", { hooks: "Hook reference", http: "HTTP requests", files: "Uploads and downloads", store: "Application stores", storage: "Browser storage", localization: "Languages", ui: "UI adapters" }),
+            section("Libraries", { libraries: "Public imports", build: "mfront-config" }),
+            section("Reference", { recipes: "Common tasks", troubleshooting: "Troubleshooting" }),
+        ],
+    },
 })

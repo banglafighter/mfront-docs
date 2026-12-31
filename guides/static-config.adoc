@@ -1,0 +1,106 @@
+= Static configuration
+
+Use static configuration for shared application data such as menus, help links and display labels. The adapter supplies the initial value during boot. Each project decides which properties exist.
+
+== 1. Define a menu
+
+Save `src/config/app-static-config.ts`. This example has a nested list of links. Give the list a readonly type if consumers should never push new entries into it.
+
+[source,ts]
+----
+export interface MenuLink {
+    label: string
+    path: string
+}
+
+export default class AppStaticConfig {
+    readonly links: readonly MenuLink[] = [
+        { label: "Home", path: "/" },
+        { label: "Students", path: "/students" },
+    ]
+    readonly helpUrl: string = "https://example.org/help"
+}
+----
+
+Register corresponding routes before using the menu. A link is only data. It does not register a page or grant access.
+
+== 2. Supply it through the adapter
+
+This complete `src/config/app-adapter.ts` variant uses native HTML. If you already have an adapter, keep its existing UI and add the generic argument and `setStaticConfig` method.
+
+[source,ts]
+----
+import { MAdapter, type MStaticConfig } from "mfront"
+import AppStaticConfig from "./app-static-config"
+
+export default class AppAdapter extends MAdapter<AppStaticConfig> {
+    override setCentralUI() { return null }
+    override setSuspense() { return null }
+    override setUIAdapter() { return {} }
+
+    override setStaticConfig(): MStaticConfig<AppStaticConfig> {
+        return new AppStaticConfig()
+    }
+}
+----
+
+`MStaticConfig<T>` applies TypeScript's `Readonly<T>` to the top level. It does not recursively freeze nested objects. A class file alone does nothing until the active adapter returns an instance.
+
+== 3. Describe the shared data to TypeScript
+
+For typed selectors throughout this application, put the following in `src/app-types.d.ts`. If that file already extends `AppConfig`, add the second interface in the same module declaration.
+
+[source,ts]
+----
+import "mfront"
+import type DirectorySettings from "./config/app-static-config"
+
+declare module "mfront" {
+    interface AppStaticConfig extends Partial<DirectorySettings> {}
+}
+----
+
+The adapter generic checks the value you supply. `Partial` accounts for startup and partial updates. The declaration tells consumers of the shared store which fields this application expects. Keep this declaration in the consuming application, since two projects may define different menus.
+
+== 4. Render the menu in a layout
+
+[source,tsx]
+----
+import { PageSlot, useAppContext, useRoute } from "mfront"
+
+export function DirectoryLayout() {
+    const links = useAppContext(state => state.staticConfig?.links)
+    const route = useRoute()
+
+    return (
+        <>
+            <nav aria-label="Directory">
+                {links?.map(link => (
+                    <button key={link.path} onClick={() => route.navigate(link.path)}>
+                        {link.label}
+                    </button>
+                ))}
+            </nav>
+            <PageSlot />
+        </>
+    )
+}
+----
+
+Return `DirectoryLayout` from the route's layout method. Without a registered static configuration, `staticConfig` can be undefined. Optional chaining keeps the page usable.
+
+== 5. Replace one setting
+
+[source,ts]
+----
+import { useAppContext } from "mfront"
+
+export function changeHelpSite() {
+    const state = useAppContext.get()
+    if (state.staticConfig) {
+        state.setStaticConfig({ helpUrl: "https://example.org/support" })
+    }
+}
+----
+
+The store shallowly merges top-level keys. Replacing `links` replaces the whole array. Use a dedicated store for changing filters or unsaved form values. Static configuration is visible to browser code.

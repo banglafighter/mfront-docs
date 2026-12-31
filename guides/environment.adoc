@@ -1,0 +1,161 @@
+= Environment values
+
+To expose a custom value, put it in the selected environment file, allow its exact name in `publicEnvKeys` and choose a reader. Only expose values that anyone using the site may see.
+
+== Run a specific environment from package.json
+
+Edit the application UI package, for example `application/starter/ui/package.json`. Merge these entries into its existing `scripts` object. Keep any other scripts. The example assumes your `vite.config.ts` uses link:./build.html[createViteConfig] and the web platform is configured.
+
+[source,json]
+----
+{
+  "scripts": {
+    "start": "vite",
+    "start:staging": "vite --mode web:staging",
+    "start:production": "vite --mode web:production",
+    "build": "pnpm typecheck && vite build",
+    "build:development": "pnpm typecheck && vite build --mode web:development",
+    "build:staging": "pnpm typecheck && vite build --mode web:staging",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
+----
+
+Run one command at a time from the directory containing that `package.json`.
+
+[cols="2,2,2",options="header"]
+|===
+|Command |Environment file |Result
+|`pnpm start` |`uienv/.env.development` |Start development
+|`pnpm start:staging` |`uienv/.env.staging` |Start against staging
+|`pnpm start:production` |`uienv/.env.production` |Run the dev server with production settings
+|`pnpm build:development` |`uienv/.env.development` |Build with development settings
+|`pnpm build:staging` |`uienv/.env.staging` |Build with staging settings
+|`pnpm build` |`uienv/.env.production` |Build for production
+|===
+
+`web:staging` selects the web platform and the staging environment. The command determines whether Vite serves or builds. All web builds use the same configured output directory, so a later build can replace the previous output. Check the API host before submitting data with production settings.
+
+=== Run from the workspace root
+
+Select the application package by its `name`. Replace `starter` if your app uses another name.
+
+[source,sh]
+----
+pnpm --filter starter run start:staging
+pnpm --filter starter run build:staging
+----
+
+For shorter commands, add these optional shortcuts to the *workspace root* `package.json` after adding the application scripts above.
+
+[source,json]
+----
+{
+  "scripts": {
+    "start:staging": "pnpm --filter starter --fail-if-no-match run start:staging",
+    "build:staging": "pnpm --filter starter --fail-if-no-match run build:staging"
+  }
+}
+----
+
+Now `pnpm start:staging` and `pnpm build:staging` also work at the root. Running them inside `mfront-docs` would target the documentation package.
+
+=== Check which settings loaded
+
+Create `uienv/.env.staging` at the workspace root with a distinct URL. Replace the example host with your staging API.
+
+[source,ini]
+----
+API_BASE_URL=https://staging.example.org/api
+----
+
+Run `pnpm start:staging`. Temporarily add this to the application entry file and check the browser console.
+
+[source,ts]
+----
+import { env, ENV_KEY } from "mfront"
+
+console.log(env.app?.platform, env.app?.environment, env.get(ENV_KEY.API_BASE_URL))
+// web staging https://staging.example.org/api
+----
+
+For a custom environment such as QA, use `vite --mode web:qa` with `uienv/.env.qa`. If your project defines `platforms.mobile`, `vite --mode mobile:staging` selects that platform and the same staging file. The name `local` is reserved.
+
+== Select the file and keys
+
+For the default workspace layout, put these values in `uienv/.env.development`. Production builds read `uienv/.env.production`. A `web:staging` mode selects `.env.staging`.
+
+[source,ini]
+----
+API_BASE_URL=/api
+ASSETS_BASE_URL=/assets
+APP_NAME=Directory
+PAGE_SIZE=25
+ENABLE_EXPORT=false
+BANNER=
+COLUMNS='["name","grade"]'
+----
+
+In `mfront.config.ts`, list extra keys. The two base URLs are already allowed. A key constant helps avoid spelling mistakes, but it cannot expose a variable by itself.
+
+[source,ts]
+----
+import { defineConfig } from "mfront-config"
+
+export default defineConfig({
+    name: "directory",
+    platforms: { web: { port: 1204, buildDir: "dist" } },
+    publicEnvKeys: ["APP_NAME", "PAGE_SIZE", "ENABLE_EXPORT", "BANNER", "COLUMNS"],
+})
+----
+
+Restart the development server when configuration changes. Rebuild a deployed bundle after changing environment values. A `VITE_` prefix alone does not add a value to `env`.
+
+== Read strings and check presence
+
+[source,ts]
+----
+import { env, ENV_KEY } from "mfront"
+
+const keys = { ...ENV_KEY, name: "APP_NAME", pageSize: "PAGE_SIZE" }
+
+env.get(keys.name)                     // "Directory"
+env.get("UNLISTED")                    // undefined
+env.has("BANNER")                      // true
+env.required(keys.name)                // "Directory"
+env.string("BANNER", "Welcome")         // ""
+env.string("MISSING", "Welcome")        // "Welcome"
+env.number(keys.pageSize, 10)          // 25
+env.boolean("ENABLE_EXPORT", true)     // false
+----
+
+`required` rejects missing, empty and whitespace-only values. The typed readers apply the fallback when a key is missing. An empty string survives `string`. A blank or invalid number throws. Boolean values accept `true`, `false`, `1` and `0`, ignoring capitalization and surrounding spaces.
+
+== Validate JSON before using it
+
+[source,ts]
+----
+import { env } from "mfront"
+
+function isColumnList(value: unknown): value is string[] {
+    return Array.isArray(value) && value.every(item => typeof item === "string")
+}
+
+const columns = env.json("COLUMNS", isColumnList, ["name"])
+----
+
+The sample returns two column names. Missing input uses the fallback. Invalid JSON or a value such as `[1,2]` throws, which helps you identify a bad deployment setting early.
+
+== Inspect the build target
+
+[source,ts]
+----
+import { env, Platform } from "mfront"
+
+const platform = env.app?.platform ?? Platform.web
+const environment = env.app?.environment
+const port = env.app?.port
+const output = env.app?.buildDir
+----
+
+`env.app` can be undefined outside the configured build. The port is the configured platform value. Check the terminal for the actual listening port when the environment or a port conflict changes it.

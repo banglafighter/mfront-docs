@@ -1,0 +1,75 @@
+= Registry and application boot
+
+An `MRegistry` supplies three things to `MFront.boot()`. Its `config` holds settings, its `adapter` supplies services and shared UI, and its `route` declares the pages. A registry instance belongs to one application startup.
+
+== Connect the three classes
+
+Use the default exports from link:./configuration.html[AppConfig], link:./adapter.html[AppAdapter] and link:./routes.html[AppRoute]. Save this as `src/config/app-registry.ts`.
+
+[source,ts]
+----
+import type { MRegistry, MRegistryOptions } from "mfront"
+import AppConfig from "./app-config"
+import AppAdapter from "./app-adapter"
+import AppRoute from "./app-route"
+
+export default class AppRegistry implements MRegistry {
+    config = new AppConfig()
+    adapter = new AppAdapter()
+    route: AppRoute
+
+    constructor(options?: MRegistryOptions) {
+        this.route = new AppRoute(options)
+    }
+}
+----
+
+The concrete types remain visible on `new AppRegistry()`. The framework uses the shared `MRegistry` contract.
+
+== Boot once in main.tsx
+
+[source,tsx]
+----
+import { MFront } from "mfront"
+import AppRegistry from "./config/app-registry"
+
+const holder = document.getElementById("root")
+if (!holder) {
+    throw new Error("Missing application container")
+}
+
+MFront.boot({
+    viewHolder: holder,
+    registry: new AppRegistry(),
+    onRootCommitted: () => {
+        document.getElementById("splash")?.remove()
+    },
+})
+----
+
+Use the same ID as the element in your HTML. The framework returns early for a null holder. The explicit check above makes an incorrect ID visible.
+
+`onRootCommitted` fires once after the root commits. A lazy page may still show its fallback, and requests may still be pending. Use request callbacks for data readiness. Boot returns void. Access the active settings through `useAppContext`.
+
+== What runs first?
+
+. The registry constructs config, adapter and route objects. Avoid reading the application store in their constructors.
+. Boot merges configuration into the store, reads the UI adapter, and applies any UI actions and static configuration.
+. Boot creates the HTTP client and supplies its context getter.
+. The router initializes layouts, calls `registerRoute` and builds the browser router.
+. React mounts the providers and page tree. The commit callback can now hide an initial splash screen.
+
+== Choose a platform
+
+Usually `new AppRegistry()` is enough. The route uses the build platform and falls back to web. For a targeted preview you can supply a registry option instead.
+
+[source,ts]
+----
+import { Platform } from "mfront"
+import AppRegistry from "./config/app-registry"
+
+const preview = new AppRegistry({ platform: Platform.mobile })
+console.log(preview.route.isMobile()) // true
+----
+
+Pass the chosen instance to the single boot call. A route option changes platform-based registration. It leaves build-time asset paths and `env.app` unchanged.

@@ -1,0 +1,45 @@
+= Troubleshooting
+
+== JSX fails with TS17004 or TS7026
+
+Check that the file uses `.tsx`, the UI package extends the browser preset, and the package can resolve its own React types. A successful check in a neighboring package does not prove those dependencies resolve here.
+
+[source,sh]
+----
+pnpm exec tsc --showConfig
+pnpm exec tsc --noEmit
+----
+
+Run these from the affected package. For TS6053, check the preset import and installation. For TS2688 naming react-dom, check `@types/react-dom` in that package.
+
+== The browser is blank
+
+Check that the HTML holder ID matches `viewHolder`. Confirm the current URL has a route. If a header appears without its page, add `<PageSlot />` inside the active layout. If a lazy page fails, check the default export and import path.
+
+== The route already exists
+
+Search for the URL in both the application and its modules. Keep one registration. A different layout or `pageKey` still uses the same URL. Register each module once.
+
+== A title or navigation call fails
+
+Call `useRoute()` inside a layout or page. Central UI is outside the router. A dynamic title overrides the registered title. Clear it with `setPageTitle(undefined)`.
+
+== A configuration field has no autocomplete
+
+Check which type owns it. `MConfig` contains the framework fields. Additional fields need explicit typing at the point of use. See link:./configuration.html[application configuration] and link:./static-config.html[typed static data].
+
+== The API receives the wrong URL or body
+
+Look at the network request. If the app base is `/api`, passing `/api/students` can duplicate the prefix. Use `params` for the query and one of `json`, `data` or `text` for a body. A 204 response may have no body. See link:./http.html[HTTP requests].
+
+== The loading indicator never appears
+
+Check that the adapter returns a central component subscribed to `loadingCount`. Requests with `showLoader: false` skip that counter. The suspense fallback handles lazy components separately.
+
+== A download shows JSON
+
+Inspect the response status and the attachment header. A JSON error response is useful data for the caller. The default client only starts a file save for an attachment. See link:./files.html[file responses].
+
+== A translation shows its key
+
+Check that the module runs `registerTranslation()`, the selected language has that key and the component calls `useI18n()`. Inspect the `lng` query parameter when a reload restores an unexpected language.

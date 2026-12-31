@@ -1,0 +1,63 @@
+= Share feature state with createStore
+
+Use component state for one input. Use a feature store when several pages or controls need the same changing value. The application context can stay focused on application settings.
+
+== Create a counter with actions
+
+[source,ts]
+----
+import { createStore } from "mfront"
+
+interface Cart {
+    count: number
+    add(): void
+    reset(): void
+}
+
+export const useCart = createStore<Cart>((set, get) => ({
+    count: 0,
+    add() {
+        set({ count: get().count + 1 })
+    },
+    reset() {
+        set({ count: 0 })
+    },
+}), {
+    persist: { name: "directory.cart.v1" },
+    devtools: true,
+})
+----
+
+Save this in `cart.ts`. Omit the options object for in-memory state. A persistence key should identify one feature and one data shape. Use `get()` from an action after initialization. Never store private credentials in this example.
+
+== Subscribe from a component
+
+[source,tsx]
+----
+import { useCart } from "./cart"
+
+export function CartButton() {
+    const count = useCart(state => state.count)
+    const add = useCart(state => state.add)
+    return <button onClick={add}>Add one · {count}</button>
+}
+----
+
+== Read, update and unsubscribe outside React
+
+[source,ts]
+----
+import { useCart } from "./cart"
+
+const stop = useCart.subscribe(
+    state => state.count,
+    (current, previous) => console.log(previous, current),
+    { fireImmediately: true },
+)
+
+useCart.get().add()
+useCart.set(state => ({ count: state.count + 2 }))
+stop()
+----
+
+Use a single listener argument to observe the whole state. Selector subscriptions can also accept an `equalityFn`. Return the unsubscribe function from a component effect when the component owns the subscription.

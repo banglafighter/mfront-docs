@@ -1,0 +1,42 @@
+layout: home
+title: MFront
+titleTemplate: Application guides
+hero:
+  name: MFront
+  text: Build your first view.
+  tagline: Start with a working React page. Add layouts, connect an API and switch languages as your application grows.
+  image:
+    src: /mark.svg
+    alt: MFront
+  actions:
+    - theme: brand
+      text: Get started
+      link: /start
+    - theme: alt
+      text: Explore the starter
+      link: /walkthrough
+features:
+  - title: Application setup
+    details: Connect the registry, adapter and routes in one boot call.
+    link: /registry
+    linkText: Set up the registry
+  - title: Environment values
+    details: Choose development, staging or production from package.json.
+    link: /environment
+    linkText: Configure scripts
+  - title: Routes and layouts
+    details: Open a student record in a shared layout and read its URL parameters.
+    link: /routes
+    linkText: Register a page
+  - title: Hooks
+    details: Choose the right hook for a page, toolbar or shared component.
+    link: /hooks
+    linkText: Browse hooks
+  - title: HTTP requests
+    details: Fetch records, submit JSON and handle errors with callbacks or await.
+    link: /http
+    linkText: Make a request
+  - title: Language switching
+    details: Register English and Bangla labels and update a view when the language changes.
+    link: /localization
+    linkText: Translate a page

@@ -1,0 +1,61 @@
+= Switch languages and translate labels
+
+Register resources before rendering the page. Call `useI18n()` in the component that displays translated text, then use `_t()` for each label.
+
+== Register English and Bangla
+
+[source,ts]
+----
+import { loadTranslation } from "mfront"
+
+export function registerDirectoryText() {
+    loadTranslation("en", {
+        directorySave: "Save",
+        directoryHello: "Hello {{name}}",
+    })
+    loadTranslation("bn", {
+        directorySave: "সংরক্ষণ",
+        directoryHello: "স্বাগতম {{name}}",
+    })
+}
+----
+
+Call this function in `MModule.registerTranslation()` or before boot in a small application. Use distinct keys for different features. A later registration can replace an existing translation.
+
+== Add a language switcher
+
+[source,tsx]
+----
+import { _t, activeLanguage, changeLanguage, useI18n } from "mfront"
+
+export function LanguageMenu() {
+    useI18n()
+    return (
+        <section>
+            <p>{_t("directoryHello", { name: "Maya" })}</p>
+            <p>{activeLanguage()}</p>
+            <button onClick={() => changeLanguage("en")}>English</button>
+            <button onClick={() => changeLanguage("bn")}>বাংলা</button>
+            <button>{_t("directorySave")}</button>
+        </section>
+    )
+}
+----
+
+`useI18n()` subscribes the component to language and translation changes. Translate inside render so the label updates. Evaluating `_t()` once in a module-level constant captures the old text.
+
+== Choose the language on entry
+
+Open the page with `?lng=bn` to request Bangla. Browser detection checks the query string, local storage, browser preferences and HTML language in order. English is the fallback. A retained query value can override a later selection on reload. Remove it with `route.setQueryParams({ lng: null })` if it should only apply once.
+
+[source,ts]
+----
+import { changeLanguage, _t } from "mfront"
+
+export async function greetingInBangla() {
+    await changeLanguage("bn")
+    return _t("directoryHello", { name: "Maya" })
+}
+----
+
+The language change applies to the application and updates the document language and direction. If a key is displayed literally, check the spelling, active language and module registration.

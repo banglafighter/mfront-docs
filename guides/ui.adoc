@@ -1,0 +1,74 @@
+= Use a UI adapter
+
+Use native HTML directly or supply an application-specific implementation. Import `useUI` and `UIAdapterData` from `mfront-ui`. Applications importing these names should declare that package directly.
+
+== Register a component and an action
+
+This complete `app-adapter.tsx` example registers a custom badge and a simple message action. Replace the alert with your own notification system when ready.
+
+[source,tsx]
+----
+import { MAdapter } from "mfront"
+import type { UIAdapterData } from "mfront-ui"
+
+function SampleBadge() {
+    return <strong>Sample data</strong>
+}
+
+export default class AppAdapter extends MAdapter {
+    override setCentralUI() { return null }
+    override setSuspense() { return null }
+
+    override setUIAdapter(): UIAdapterData {
+        return {
+            customComponent: { sampleBadge: SampleBadge },
+            action: {
+                toastAction: props => window.alert(props.message),
+            },
+            customAction: {
+                printPage: () => window.print(),
+            },
+        }
+    }
+}
+----
+
+== Consume the adapter inside a page
+
+[source,tsx]
+----
+import { useUI } from "mfront-ui"
+
+export function Toolbar() {
+    const ui = useUI()
+    const Badge = ui.customComponent?.sampleBadge
+
+    return (
+        <header>
+            {Badge && <Badge />}
+            <button onClick={() => ui.action?.toastAction?.({ type: "info", message: "Preview" })}>
+                Show message
+            </button>
+            <button onClick={() => ui.customAction?.printPage?.()}>Print</button>
+        </header>
+    )
+}
+----
+
+Each group is optional. `component` and `action` expose framework contracts. `customComponent` and `customAction` contain project names. A contract alone does not render anything. Decide whether missing functionality should hide a control or use native HTML.
+
+== Read registered actions from a service
+
+[source,ts]
+----
+import { useAppContext } from "mfront"
+
+export function showSaved() {
+    useAppContext.get().uiAction?.toastAction?.({
+        type: "success",
+        message: "Student saved",
+    })
+}
+----
+
+Boot copies the standard actions into application state. Custom entries stay available through `useUI()`. For a missing-provider error, ensure that the page is rendered through link:./registry.html[MFront.boot].

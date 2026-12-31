@@ -1,0 +1,129 @@
+= Routes and layouts
+
+A route maps a URL to a page. A layout wraps the page and stays responsible for shared controls. The matched page appears where the layout renders `PageSlot`.
+
+== Register a list and details page
+
+Save `src/config/app-route.tsx`. This example runs independently with the registry and adapter guides.
+
+[source,tsx]
+----
+import { MRoute, PageSlot, useRoute, type UIPlatform } from "mfront"
+
+function DirectoryLayout() {
+    const route = useRoute()
+    return (
+        <>
+            <nav>
+                <button onClick={() => route.navigate("/")}>Home</button>
+                <button onClick={() => route.navigate("/students")}>Students</button>
+            </nav>
+            <main><PageSlot /></main>
+        </>
+    )
+}
+
+function Home() {
+    return <h1>Directory</h1>
+}
+
+function Students() {
+    const route = useRoute()
+    return <button onClick={() => route.navigate("/students/42?tab=fees")}>Student 42</button>
+}
+
+function Details() {
+    const { urlParams, queryParams } = useRoute()
+    return <h1>Student {urlParams.id} · {queryParams.tab ?? "profile"}</h1>
+}
+
+export default class AppRoute extends MRoute {
+    override setPublicLayout() {
+        return DirectoryLayout
+    }
+
+    override registerRoute(route: MRoute, platform: UIPlatform): void {
+        route.addPublicRoute({ url: "/", component: Home, title: "Home" })
+        route.addPublicRoute({ url: "/students", component: Students, title: "Students" })
+        route.addPublicRoute({
+            url: "/students/:id",
+            component: Details,
+            title: "Details",
+            handle: { feature: "students" },
+        })
+    }
+}
+----
+
+Supply the component function. JSX such as `<Details />` is an element that has already been created. Route registration needs the component itself. Optional `pageKey` supplies a React element key. It does not make duplicate URLs unique.
+
+== Choose a layout
+
+[cols="2,2,3",options="header"]
+|===
+|Register with |Override |Default behavior
+|`addPublicRoute` |`setPublicLayout` |Uses the default layout.
+|`addPrivateRoute` |`setPrivateLayout` |Falls back to the default layout.
+|`addDefaultRoute` |`setDefaultLayout` |Renders the child outlet.
+|`addAuthRoute` |`setAuthLayout` |Falls back to the default layout.
+|`addRoute(name, page)` |`setOtherLayout` or `setLayout` |Uses the named layout or falls back to default.
+|===
+
+A private layout only chooses presentation. Your application's identity and permission logic must protect restricted operations. A page registered in an auth layout can be a sign-in form.
+
+== Separate a sign-in page from the main shell
+
+[source,tsx]
+----
+import { MRoute, PageSlot } from "mfront"
+
+function AuthLayout() {
+    return <main className="sign-in"><PageSlot /></main>
+}
+
+function WorkspaceLayout() {
+    return <section><aside>Workspace</aside><PageSlot /></section>
+}
+
+export class AccountRoutes extends MRoute {
+    override setAuthLayout() { return AuthLayout }
+    override setPrivateLayout() { return WorkspaceLayout }
+
+    override registerRoute(route: MRoute) {
+        route.addAuthRoute({ url: "/sign-in", component: () => <h1>Sign in</h1> })
+        route.addPrivateRoute({ url: "/account", component: () => <h1>Account</h1> })
+    }
+}
+----
+
+== Add a printable view and error pages
+
+[source,tsx]
+----
+import { MRoute, PageSlot } from "mfront"
+
+const printLayout = "directory-print"
+
+export class ReportRoutes extends MRoute {
+    override setOtherLayout() {
+        this.setLayout(printLayout, () => <article><PageSlot /></article>)
+    }
+
+    override registerRoute(route: MRoute) {
+        route.addRoute(printLayout, {
+            url: "/report/print",
+            component: () => <h1>Printable report</h1>,
+        })
+    }
+
+    override setNotFoundPage() { return () => <h1>Page missing</h1> }
+    override setUnauthorizedPage() { return () => <h1>Access required</h1> }
+    override setErrorPage() { return () => <h1>Unable to display this view</h1> }
+}
+----
+
+The router adds `*` and `/unauthorized` fallbacks unless matching paths were registered explicitly. Layouts need distinct names. The first registration for a name wins. Duplicate literal page URLs across layouts throw. Avoid patterns that differ only in parameter names.
+
+== Deploy under a prefix
+
+For a site mounted at `/directory/`, override `setBaseUrl()` to return `"/directory"`, set the build `base` to `"/directory/"` and keep registered paths such as `/students` relative to that application root. Refresh a deep link to check the hosting fallback. See link:./build.html[build configuration].
