@@ -1,13 +1,27 @@
 # MFront consumer documentation
 
-Open a terminal in the mfront-docs package. Use Node.js 24+ and pnpm 12.4.2.
+## Run locally
+
+Use Node.js 24+ and pnpm 12.4.2. Check out `mfront-docs` and `mfront-ui-stories` side by side before installing. Run these commands from `mfront-docs`.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
+In a second terminal, also in `mfront-docs`, start the open-source Storybook.
+
+```sh
+pnpm storybook
+```
+
+Open the **Storybook** link in the docs navigation or visit [localhost:6006](http://localhost:6006/). Choose **Open Source → Getting started → Playground** and edit the heading in Controls. The preview updates as you edit. The development server reserves port 6006 so the link stays predictable.
+
+## Edit guides
+
 Use the local URL printed by VitePress. Edit `guides/home.yaml` for the landing page hero, actions and cards. The example finder comes from `guides/index.adoc`. Edit the AsciiDoc files in `guides/`. Run `pnpm generate` in another terminal to refresh the preview after editing a guide. The generator writes Markdown to `docs/` and checks TypeScript syntax. Syntax checks alone cannot establish that imports resolve or an endpoint exists.
+
+## Build and preview both sites
 
 ```sh
 pnpm build
@@ -16,7 +30,9 @@ pnpm preview
 
 Add new pages to the sidebar in `docs/.vitepress/config.mjs`. Keep examples on the public application API. Include the import, the file where the code belongs, what to expect and any required backend response. Use fictional data.
 
-The site works independently of the library checkouts. No deployment runs from this package. Set `DOC_BASE` to a path such as `/latest/` before building for a subdirectory.
+The build creates one output directory, `docs/.vitepress/dist`. VitePress builds first and clears that directory. Storybook then writes to its `storybook/` subdirectory. Run `pnpm build:storybook` to refresh only the stories. Set `DOC_BASE` to a path such as `/latest/` for both build and preview when testing a versioned site.
+
+The local `link:../mfront-ui-stories` dependency reads the sibling checkout directly. A build server must check out both repositories in the same layout. Pin matching revisions for releases. No deployment runs from this package.
 
 ## Static knowledge index
 

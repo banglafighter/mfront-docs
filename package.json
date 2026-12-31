@@ -9,12 +9,25 @@
   "scripts": {
     "generate": "node scripts/generate.mjs",
     "start": "pnpm generate && vitepress dev docs",
-    "build": "pnpm generate && vitepress build docs",
-    "preview": "vitepress preview docs"
+    "build": "pnpm build:docs && pnpm build:storybook",
+    "preview": "vitepress preview docs",
+    "build:docs": "pnpm generate && vitepress build docs",
+    "storybook": "storybook dev -p 6006 --exact-port --no-open --disable-telemetry",
+    "build:storybook": "storybook build -o docs/.vitepress/dist/storybook --disable-telemetry"
   },
   "devDependencies": {
     "@asciidoctor/core": "^3.0.4",
+    "@storybook/react-vite": "^10.6.11",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "^5.2.0",
+    "mfront-ui-stories": "link:../mfront-ui-stories",
+    "mfront-ui-tailwind": "link:../mfront-ui-tailwind",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "storybook": "^10.6.11",
+    "tailwindcss": "4.3.5",
     "typescript": "~5.9.3",
+    "vite": "^7.3.8",
     "vitepress": "^1.6.4",
     "vue": "^3.5.13"
   }

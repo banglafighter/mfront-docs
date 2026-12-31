@@ -17,6 +17,12 @@ export default defineConfig({
             { text: "Consumer guide", link: "/start" },
             { text: "Hooks", link: "/hooks" },
             { text: "HTTP", link: "/http" },
+            {
+                text: "Storybook",
+                link: process.env.NODE_ENV === "production" ? "/storybook/index.html" : "http://localhost:6006/",
+                target: "_blank",
+                rel: "noopener noreferrer",
+            },
         ],
         sidebar: [
             section("Start here", { "": "Home", start: "First application", walkthrough: "Explore the starter" }),
