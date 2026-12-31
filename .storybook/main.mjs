@@ -4,6 +4,7 @@ import { stories } from "mfront-ui-stories"
 export default {
     framework: "@storybook/react-vite",
     stories: stories,
+    addons: ["@storybook/addon-docs"],
     core: { disableTelemetry: true },
     viteFinal(config) {
         config.plugins = [...(config.plugins ?? []), tailwindcss()]

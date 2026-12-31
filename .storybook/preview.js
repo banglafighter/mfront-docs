@@ -27,6 +27,8 @@ const value = {
 useAppContext.get().setUiAction(value.uiAdapterData.action)
 
 export default {
+    tags: ["autodocs"],
+    parameters: { docs: { codePanel: true, source: { type: "code" } } },
     globalTypes: {
         theme: {
             description: "Theme",

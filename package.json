@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@asciidoctor/core": "^3.0.4",
+    "@storybook/addon-docs": "10.6.11",
     "@storybook/react-vite": "^10.6.11",
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "^5.2.0",
